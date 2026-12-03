@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Last Button</title>
+<style>
+  :root { color-scheme: dark; --bg:#10131c; --panel:#191e2b; --panel2:#222a3a; --text:#f4f6fb; --muted:#aab3c5; --accent:#8b7cff; --good:#51d6a5; --bad:#ff6b7b; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(ellipse at top,#252345 0%,var(--bg) 55%); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
+  main { width:min(920px,94vw); margin:0 auto; padding:34px 0 48px; }
+  header { text-align:center; margin-bottom:24px; }
+  .eyebrow { color:#b5adff; font-size:.78rem; font-weight:800; letter-spacing:.18em; }
+  h1 { margin:5px 0; font-size:clamp(2rem,6vw,3.3rem); line-height:1.1; letter-spacing:-.04em; }
+  header p { color:var(--muted); margin:10px auto 0; max-width:560px; }
+  .stats { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin:22px 0; }
+  .stat { background:var(--panel); border:1px solid #30384c; border-radius:14px; padding:9px 16px; color:var(--muted); }
+  .stat strong { color:var(--text); margin-left:6px; }
+  .layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr); gap:18px; align-items:start; }
+  .panel { background:rgba(25,30,43,.94); border:1px solid #30384c; border-radius:20px; padding:20px; box-shadow:0 12px 35px #0002; }
+  h2 { font-size:1.05rem; margin:0 0 14px; }
+  .board { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+  .tile { min-height:82px; border:2px solid transparent; border-radius:15px; color:white; cursor:pointer; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; font:inherit; font-weight:800; box-shadow:inset 0 -5px 0 #0002; transition:transform .12s,border-color .12s,filter .12s; }
+  .tile:hover:not(:disabled) { transform:translateY(-3px); filter:brightness(1.08); }
+  .tile:focus-visible,button:focus-visible { outline:3px solid white; outline-offset:3px; }
+  .tile.selected { border-color:white; box-shadow:0 0 0 3px #8b7cff66,inset 0 -5px 0 #0002; transform:translateY(-2px); }
+  .tile:disabled { cursor:default; }
+  .tile .num { font-size:1.45rem; line-height:1.2; }
+  .tile .colorname { font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; text-shadow:0 1px 3px #0007; }
+  .clues { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
+  .clues li { background:var(--panel2); border-radius:12px; padding:11px 12px; color:#e4e8f2; }
+  .clues li::before { content:"CLUE"; display:block; font-size:.65rem; letter-spacing:.12em; font-weight:900; color:#aaa0ff; margin-bottom:3px; }
+  .hint { margin-top:12px; padding:12px; background:#302c4a; border-radius:12px; color:#e3defe; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  button.action { border:0; border-radius:12px; padding:12px 16px; font:inherit; font-weight:800; cursor:pointer; background:var(--accent); color:white; }
+  button.action.secondary { background:#30384c; color:#f1f3fa; }
+  button.action:disabled { opacity:.45; cursor:not-allowed; }
+  .message { min-height:52px; margin-top:14px; padding:12px 14px; border-radius:12px; background:#222a3a; color:var(--muted); }
+  .message.good { color:#baf8df; background:#15372f; }
+  .message.bad { color:#ffd0d5; background:#3a202a; }
+  .note { color:var(--muted); font-size:.85rem; margin-top:12px; }
+  @media(max-width:720px) { .layout { grid-template-columns:1fr; } .tile { min-height:70px; } main { padding-top:24px; } }
+  @media(max-width:390px) { .panel { padding:14px; } .board { gap:7px; } .tile { min-height:64px; border-radius:11px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">A LOGIC PUZZLE</div>
+    <h1>THE LAST BUTTON</h1>
+    <p>En knapp är rätt. Använd ledtrådarna, tänk logiskt och välj den enda knappen som passar allt.</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat">Runda <strong id="round">1</strong></div>
+    <div class="stat">Poäng <strong id="score">0</strong></div>
+    <div class="stat">Rekord <strong id="best">0</strong></div>
+  </div>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>Välj en knapp</h2>
+      <div class="board" id="board" aria-label="Knappar"></div>
+      <div class="actions">
+        <button class="action" id="submit" disabled>Lås mitt svar</button>
+        <button class="action secondary" id="hintBtn">Visa en extra ledtråd (−2 poäng)</button>
+      </div>
+      <div class="message" id="message" role="status">Välj en knapp och lås sedan ditt svar.</div>
+      <div class="note">Tips: Du kan klicka på knapparna för att markera ditt val innan du låser svaret.</div>
+    </section>
+
+    <aside class="panel">
+      <h2>Ledtrådar</h2>
+      <ol class="clues" id="clues"></ol>
+      <div class="hint" id="hint" hidden></div>
+      <div class="note">Alla ledtrådar stämmer. Tillsammans pekar de alltid ut exakt en knapp.</div>
+    </aside>
+  </div>
+</main>
+<script>
+(() => {
+  const colors = [
+    {name:"Röd", hex:"#e95768"}, {name:"Blå", hex:"#4388ee"},
+    {name:"Grön", hex:"#28b889"}, {name:"Gul", hex:"#d99d2b"},
+    {name:"Lila", hex:"#9366e8"}, {name:"Orange", hex:"#e87935"},
+    {name:"Rosa", hex:"#dc68b0"}, {name:"Turkos", hex:"#28aeb6"},
+    {name:"Vit", hex:"#dfe5ef", text:"#252a36"}, {name:"Svart", hex:"#343947"}
+  ];
+  const boardEl = document.getElementById("board");
+  const cluesEl = document.getElementById("clues");
+  const messageEl = document.getElementById("message");
+  const submitBtn = document.getElementById("submit");
+  const hintBtn = document.getElementById("hintBtn");
+  const hintEl = document.getElementById("hint");
+  const roundEl = document.getElementById("round");
+  const scoreEl = document.getElementById("score");
+  const bestEl = document.getElementById("best");
+
+  let round = 1, score = 0, best = Number(localStorage.getItem("lastButtonBest") || 0);
+  let buttons = [], target = 0, selected = null, solved = false, hintUsed = false, cluePool = [];
+
+  bestEl.textContent = best;
+
+  const shuffle = arr => {
+    const a = [...arr];
+    for (let i=a.length-1;i>0;i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  };
+  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+
+  function makeButtons() {
+    const colorDeck = shuffle(colors);
+    return shuffle(Array.from({length:12},(_,i)=>({
+      number:i+1,
+      color:colorDeck[i % colorDeck.length].name,
+      hex:colorDeck[i % colorDeck.length].hex,
+      text:colorDeck[i % colorDeck.length].text || "#fff"
+    }))).map((b,i)=>({...b, pos:i, row:Math.floor(i/4)+1, col:i%4+1}));
+  }
+
+  function buildCluePool() {
+    const pool = [];
+    const add = (text, test) => pool.push({text, test});
+    const colorNames = [...new Set(buttons.map(b => b.color))];
+    const byPos = pos => buttons.find(b => b.pos === pos);
+    const left = b => b.col > 1 ? byPos(b.pos - 1) : null;
+    const right = b => b.col < 4 ? byPos(b.pos + 1) : null;
+    const above = b => b.row > 1 ? byPos(b.pos - 4) : null;
+    const below = b => b.row < 3 ? byPos(b.pos + 4) : null;
+
+    // Indirect arithmetic clues about a button's number and its location.
+    for (let k=1;k<=4;k++) {
+      const value = buttons[target].number + buttons[target].row * k;
+      add(`Addera knappens nummer med ${k} gånger radnumret. Summan blir ${value}.`,
+          b => b.number + b.row*k === value);
+    }
+    for (let k=1;k<=4;k++) {
+      const value = buttons[target].number * k + buttons[target].col;
+      add(`Multiplicera knappens nummer med ${k} och addera kolumnnumret. Då får du ${value}.`,
+          b => b.number*k + b.col === value);
+    }
+    const targetB = buttons[target];
+    const arithmetic = [
+      {text:`Om du dubblar knappens nummer och sedan adderar radnumret får du ${targetB.number*2+targetB.row}.`,
+       test:b=>b.number*2+b.row===targetB.number*2+targetB.row},
+      {text:`Om du adderar knappens nummer, radnumret och kolumnnumret får du ${targetB.number+targetB.row+targetB.col}.`,
+       test:b=>b.number+b.row+b.col===targetB.number+targetB.row+targetB.col},
+      {text:`Om du multiplicerar radnumret med kolumnnumret och sedan adderar knappens nummer får du ${targetB.row*targetB.col+targetB.number}.`,
+       test:b=>b.row*b.col+b.number===targetB.row*targetB.col+targetB.number},
+      {text:`Skillnaden mellan knappens nummer och radnumret är ${targetB.number-targetB.row}.`,
+       test:b=>b.number-b.row===targetB.number-targetB.row},
+      {text:`Knappens nummer plus kolumnnumret är ${targetB.number+targetB.col}.`,
+       test:b=>b.number+b.col===targetB.number+targetB.col}
+    ];
+    arithmetic.forEach(c=>add(c.text,c.test));
+
+    // Number-pattern clues that require combining information.
+    add("Om du delar knappens nummer med 2 blir resten 0.", b=>b.number%2===0);
+    add("Om du delar knappens nummer med 2 blir resten 1.", b=>b.number%2===1);
+    add("Knappens nummer är delbart med 3 utan rest.", b=>b.number%3===0);
+    add("Knappens nummer är ett primtal.", b=>[2,3,5,7,11].includes(b.number));
+    add("Knappens nummer är större än radnumret gånger kolumnnumret.", b=>b.number>b.row*b.col);
+    add("Knappens nummer är mindre än radnumret gånger kolumnnumret.", b=>b.number<b.row*b.col);
+
+    // Clues based on surrounding buttons, not just the selected button's label.
+    buttons.forEach(b=>{
+      const l=left(b), r=right(b), a=above(b), d=below(b);
+      if (l && r) {
+        add(`Numren på knapparna direkt till vänster och höger om den här ger tillsammans ${l.number+r.number}.`,
+            x=>{const xl=left(x),xr=right(x);return !!xl&&!!xr&&xl.number+xr.number===l.number+r.number;});
+        add(`Skillnaden mellan numren på grannknapparna till vänster och höger är ${Math.abs(l.number-r.number)}.`,
+            x=>{const xl=left(x),xr=right(x);return !!xl&&!!xr&&Math.abs(xl.number-xr.number)===Math.abs(l.number-r.number);});
+      }
+      if (a && d) {
+        add(`Numren på knapparna ovanför och nedanför ger tillsammans ${a.number+d.number}.`,
+            x=>{const xa=above(x),xd=below(x);return !!xa&&!!xd&&xa.number+xd.number===a.number+d.number;});
+      }
+    });
+
+    // Relative color clues refer to neighbors, rather than naming the answer's color.
+    const targetLeft=left(targetB), targetRight=right(targetB), targetAbove=above(targetB), targetBelow=below(targetB);
+    if (targetLeft) add(`Knappen direkt till vänster har samma färg som knapp ${targetLeft.number}.`,
+      b=>!!left(b)&&left(b).color===targetLeft.color);
+    if (targetRight) add(`Knappen direkt till höger har samma färg som knapp ${targetRight.number}.`,
+      b=>!!right(b)&&right(b).color===targetRight.color);
+    if (targetAbove) add(`Knappen ovanför har färgen ${targetAbove.color.toLowerCase()}.`,
+      b=>!!above(b)&&above(b).color===targetAbove.color);
+    if (targetBelow) add(`Knappen nedanför har färgen ${targetBelow.color.toLowerCase()}.`,
+      b=>!!below(b)&&below(b).color===targetBelow.color);
+
+    // More spatial relations.
+    add("Knappen ligger på en rad med ett jämnt nummer.", b=>b.row%2===0);
+    add("Knappen ligger i en kolumn med ett udda nummer.", b=>b.col%2===1);
+    add("Radnumret plus kolumnnumret är 5.", b=>b.row+b.col===5);
+    add("Radnumret är större än kolumnnumret.", b=>b.row>b.col);
+    add("Knappen ligger diagonalt från en hörnknapp.", b=>(b.row===2&&b.col===2)||(b.row===2&&b.col===3)||(b.row===1&&b.col===1)||(b.row===1&&b.col===4)||(b.row===3&&b.col===1)||(b.row===3&&b.col===4));
+
+    // Remove duplicate wording while retaining distinct predicates.
+    const seen = new Set();
+    return pool.filter(c => {
+      if (seen.has(c.text)) return false;
+      seen.add(c.text);
+      return c.test(targetB);
+    });
+  }
+
+  function generateClues() {
+    const truth = buttons[target];
+    const allCandidates = buildCluePool();
+    let remaining = [...buttons];
+    const chosen = [];
+    const unused = shuffle([...allCandidates]);
+
+    // Greedily choose true clues that eliminate the most remaining possibilities.
+    while (remaining.length > 1) {
+      let bestIndex = -1;
+      let bestSet = remaining;
+      for (let i=0;i<unused.length;i++) {
+        const filtered = remaining.filter(unused[i].test);
+        if (filtered.length < bestSet.length) {
+          bestSet = filtered;
+          bestIndex = i;
+        }
+      }
+      if (bestIndex < 0) break;
+      chosen.push(unused.splice(bestIndex,1)[0]);
+      remaining = bestSet;
+    }
+
+    // Add more truthful, varied clues until the round contains ten.
+    for (const clue of shuffle(allCandidates.filter(c=>!chosen.some(x=>x.text===c.text)))) {
+      if (chosen.length >= 10) break;
+      chosen.push(clue);
+    }
+
+    // If the pool ever lacks enough clue variety, add indirect arithmetic clues.
+    let serial = 1;
+    while (chosen.length < 10) {
+      const value = truth.number + truth.row*serial + truth.col;
+      const clue = {
+        text:`Ta knappens nummer, addera ${serial} gånger radnumret och lägg till kolumnnumret. Då blir summan ${value}.`,
+        test:b=>b.number+b.row*serial+b.col===value
+      };
+      if (!chosen.some(c=>c.text===clue.text)) chosen.push(clue);
+      serial++;
+    }
+    return shuffle(chosen);
+  }
+
+  function render() {
+    boardEl.innerHTML = "";
+    buttons.forEach((b,i) => {
+      const btn = document.createElement("button");
+      btn.className = "tile";
+      btn.type = "button";
+      btn.style.background = b.hex;
+      btn.style.color = b.text;
+      btn.setAttribute("aria-label",`Knapp ${b.number}, ${b.color}`);
+      btn.innerHTML = `<span class="num">${b.number}</span><span class="colorname">${b.color}</span>`;
+      btn.addEventListener("click",()=>selectButton(i));
+      boardEl.appendChild(btn);
+    });
+    cluesEl.innerHTML = "";
+    cluePool.forEach((clue,i) => {
+      const li = document.createElement("li");
+      li.textContent = clue.text;
+      cluesEl.appendChild(li);
+    });
+    hintEl.hidden = true;
+    hintEl.textContent = "";
+    messageEl.className = "message";
+    messageEl.textContent = "Välj en knapp och lås sedan ditt svar.";
+    submitBtn.disabled = true;
+    hintBtn.disabled = false;
+  }
+
+  function selectButton(i) {
+    if (solved) return;
+    selected = i;
+    [...boardEl.children].forEach((el,j)=>el.classList.toggle("selected",j===i));
+    submitBtn.disabled = false;
+    messageEl.className = "message";
+    messageEl.textContent = `Du har valt knapp ${buttons[i].number}. Lås svaret när du är säker.`;
+  }
+
+  function submitAnswer() {
+    if (selected===null || solved) return;
+    solved = true;
+    submitBtn.disabled = true;
+    hintBtn.disabled = true;
+    [...boardEl.children].forEach(el=>el.disabled=true);
+    if (selected===target) {
+      score += hintUsed ? 1 : 3;
+      messageEl.className = "message good";
+      messageEl.textContent = `Rätt! Knapp ${buttons[target].number} var den enda som passade. +${hintUsed?1:3} poäng.`;
+      if (score>best) {
+        best=score;
+        localStorage.setItem("lastButtonBest",String(best));
+      }
+    } else {
+      score = Math.max(0,score-1);
+      messageEl.className = "message bad";
+      messageEl.textContent = `Inte riktigt! Rätt svar var knapp ${buttons[target].number} (${buttons[target].color}). Läs ledtrådarna och försök igen i nästa runda.`;
+    }
+    scoreEl.textContent=score;
+    bestEl.textContent=best;
+    const correctEl=boardEl.children[target];
+    correctEl.style.borderColor="var(--good)";
+    correctEl.style.boxShadow="0 0 0 3px #51d6a566";
+    const next=document.createElement("button");
+    next.className="action";
+    next.textContent="Nästa runda →";
+    next.addEventListener("click",()=>newRound());
+    document.querySelector(".actions").appendChild(next);
+  }
+
+  function showHint() {
+    if (hintUsed || solved) return;
+    hintUsed=true;
+    score=Math.max(0,score-2);
+    scoreEl.textContent=score;
+    const candidates=buttons.filter(b=>cluePool.every(c=>c.test(b)));
+    // Reveal a true clue that is not already shown, if available.
+    const extra=cluePool.find(c=>c.test(buttons[target]) && ![...cluesEl.children].some(li=>li.textContent===c.text));
+    hintEl.hidden=false;
+    hintEl.textContent=extra ? `Extra ledtråd: ${extra.text}` : "Tips: Börja med den första ledtråden och stryk alla knappar som inte passar. Upprepa sedan med nästa ledtråd.";
+    hintBtn.disabled=true;
+  }
+
+  function newRound() {
+    round++;
+    roundEl.textContent=round;
+    selected=null;
+    solved=false;
+    hintUsed=false;
+    buttons=makeButtons();
+    target=Math.floor(Math.random()*buttons.length);
+    // Construct a set of valid clues that narrows the solution to exactly one.
+    cluePool=generateClues();
+    // Display all clues used by the puzzle. A new randomized layout and target are made each round.
+    cluesEl.innerHTML="";
+    cluePool.forEach(c=>{
+      const li=document.createElement("li");
+      li.textContent=c.text;
+      cluesEl.appendChild(li);
+    });
+    renderBoardOnly();
+    hintEl.hidden=true;
+    messageEl.className="message";
+    messageEl.textContent="Välj en knapp och lås sedan ditt svar.";
+    submitBtn.disabled=true;
+    hintBtn.disabled=false;
+    document.querySelectorAll(".actions .next-round").forEach(el=>el.remove());
+  }
+
+  function renderBoardOnly() {
+    boardEl.innerHTML="";
+    buttons.forEach((b,i)=>{
+      const btn=document.createElement("button");
+      btn.className="tile";
+      btn.type="button";
+      btn.style.background=b.hex;
+      btn.style.color=b.text;
+      btn.setAttribute("aria-label",`Knapp ${b.number}, ${b.color}`);
+      btn.innerHTML=`<span class="num">${b.number}</span><span class="colorname">${b.color}</span>`;
+      btn.addEventListener("click",()=>selectButton(i));
+      boardEl.appendChild(btn);
+    });
+  }
+
+  submitBtn.addEventListener("click",submitAnswer);
+  hintBtn.addEventListener("click",showHint);
+
+  // Start with a generated puzzle. Clues are built after the button layout and answer exist.
+  buttons=makeButtons();
+  target=Math.floor(Math.random()*buttons.length);
+  cluePool=generateClues();
+  cluesEl.innerHTML="";
+  cluePool.forEach(c=>{
+    const li=document.createElement("li");
+    li.textContent=c.text;
+    cluesEl.appendChild(li);
+  });
+  renderBoardOnly();
+  roundEl.textContent=round;
+  scoreEl.textContent=score;
+  bestEl.textContent=best;
+})();
+</script>
+</body>
+</html>

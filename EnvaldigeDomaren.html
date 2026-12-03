@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Den enväldiga domaren</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: linear-gradient(135deg, #101321, #252c48);
+    color: #fff;
+    font-family: Arial, sans-serif;
+}
+
+.game {
+    width: 100%;
+    max-width: 760px;
+    padding: 28px;
+    border: 1px solid #39425e;
+    border-radius: 22px;
+    background: #1b2133;
+    box-shadow: 0 20px 60px #0007;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+h1 { margin: 0; font-size: clamp(24px, 5vw, 36px); }
+.subtitle { color: #aeb8d0; margin-bottom: 0; }
+
+.stats { display: flex; gap: 10px; }
+.stat {
+    min-width: 82px;
+    padding: 11px 15px;
+    text-align: center;
+    border-radius: 12px;
+    background: #111626;
+}
+.stat small { display: block; color: #aeb8d0; margin-bottom: 5px; }
+.stat strong { font-size: 24px; }
+
+.timer {
+    height: 10px;
+    margin: 25px 0;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #111626;
+}
+.timer-bar {
+    width: 100%;
+    height: 100%;
+    background: #ffd34e;
+}
+
+.question-box {
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 28px 20px;
+    border: 1px solid #303954;
+    border-radius: 18px;
+    background: #111626;
+    text-align: center;
+}
+
+.eyebrow {
+    color: #ffd34e;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+#question {
+    margin-top: 20px;
+    font-size: clamp(24px, 4vw, 36px);
+    line-height: 1.25;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+button {
+    padding: 18px;
+    border: 0;
+    border-radius: 14px;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform .15s, filter .15s;
+}
+button:hover:not(:disabled) { transform: translateY(-3px); filter: brightness(1.1); }
+button:disabled { opacity: .5; cursor: default; }
+
+.yes { background: #46d18a; color: #082516; }
+.no { background: #ff6677; color: #310811; }
+.main-button { width: 100%; margin-top: 20px; background: #ffd34e; color: #211900; }
+
+.message {
+    min-height: 25px;
+    margin-top: 20px;
+    color: #aeb8d0;
+    font-weight: bold;
+    text-align: center;
+}
+
+.intro, .end { padding: 30px 10px 10px; text-align: center; }
+.intro p, .end p { color: #aeb8d0; line-height: 1.6; }
+.big-score { margin: 20px 0; color: #ffd34e; font-size: 55px; font-weight: bold; }
+.hidden { display: none !important; }
+.tiny { margin-top: 25px; color: #77819c; font-size: 12px; text-align: center; }
+
+@media (max-width: 550px) {
+    .game { padding: 20px; }
+    header { justify-content: center; text-align: center; }
+    .stats { width: 100%; }
+    .stat { flex: 1; }
+    .question-box { min-height: 200px; }
+}
+</style>
+</head>
+
+<body>
+<main class="game">
+    <header>
+        <div>
+            <h1>⚖️ Den enväldiga domaren</h1>
+            <p class="subtitle">Snabba fakta. Knäppa påståenden. Ett enda fel!</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat"><small>Poäng</small><strong id="score">0</strong></div>
+            <div class="stat"><small>Fråga</small><strong id="round">0</strong></div>
+        </div>
+    </header>
+
+    <section id="intro" class="intro">
+        <h2>Vågar du döma?</h2>
+        <p>Du har fem sekunder på dig att svara JA eller NEJ. Ett fel svar eller för lång betänketid avslutar spelet.</p>
+        <p>Frågorna blandas varje gång. Klarar du 50 i rad?</p>
+        <button class="main-button" id="startBtn">STARTA SPELET</button>
+    </section>
+
+    <section id="play" class="hidden">
+        <div class="timer"><div class="timer-bar" id="timerBar"></div></div>
+
+        <div class="question-box">
+            <div class="eyebrow">Är påståendet sant?</div>
+            <h2 id="question">Frågan laddas...</h2>
+        </div>
+
+        <div class="answers">
+            <button class="yes" id="yesBtn">JA</button>
+            <button class="no" id="noBtn">NEJ</button>
+        </div>
+
+        <p class="message" id="message">Välj innan tiden tar slut!</p>
+    </section>
+
+    <section id="end" class="end hidden">
+        <h2 id="endTitle">Domen är fälld!</h2>
+        <div class="big-score" id="finalScore">0 poäng</div>
+        <p id="endText"></p>
+        <button class="main-button" id="againBtn">SPELA IGEN</button>
+    </section>
+
+    <p class="tiny">Tips: tryck J för JA eller N för NEJ.</p>
+</main>
+
+<script>
+(() => {
+    const $ = id => document.getElementById(id);
+    const TIME_LIMIT = 5000;
+
+    let score = 0;
+    let round = 0;
+    let deck = [];
+    let currentQuestion;
+    let timer = null;
+    let startTime = 0;
+    let locked = false;
+
+    // Varje fråga är ett påstående och ett facit: true = JA, false = NEJ.
+    const questions = [
+        ["Finns det en planet som heter Pluto?", true],
+        ["Är Pluto klassad som en dvärgplanet?", true],
+        ["Är Pluto större än jorden?", false],
+        ["Är Jupiter den största planeten i solsystemet?", true],
+        ["Är solen en planet?", false],
+        ["Är månen en stjärna?", false],
+        ["Har Mars två månar?", true],
+        ["Har Saturnus ringar?", true],
+        ["Är Venus den närmaste planeten till solen?", false],
+        ["Är Merkurius den planet som ligger närmast solen?", true],
+        ["Kan man se stjärnor även på dagen från jorden?", true],
+        ["Tar det ungefär åtta minuter för solljus att nå jorden?", true],
+        ["Är ett dygn på jorden ungefär 24 timmar?", true],
+        ["Är ett skottår 366 dagar långt?", true],
+        ["Har en vanlig månad alltid exakt 30 dagar?", false],
+        ["Är ett ljusår ett mått på tid?", false],
+        ["Är ett ljusår ett mått på avstånd?", true],
+        ["Är ljud snabbare än ljus?", false],
+        ["Kan ljud färdas genom vakuum?", false],
+        ["Kan vatten finnas som is, vätska och ånga?", true],
+
+        ["Smälter järn vid 5643 grader Celsius?", false],
+        ["Smälter rent järn vid ungefär 1538 grader Celsius?", true],
+        ["Är kvicksilver en metall som är flytande vid rumstemperatur?", true],
+        ["Är guld en sorts metall?", true],
+        ["Är en diamant ett av de hårdaste naturliga materialen?", true],
+        ["Är en diamant gjord av kol?", true],
+        ["Är syre en gas vid vanlig rumstemperatur?", true],
+        ["Är helium tyngre än luft?", false],
+        ["Är vatten uppbyggt av väte och syre?", true],
+        ["Har vatten den kemiska formeln H2O?", true],
+        ["Är koldioxid samma sak som syre?", false],
+        ["Kan salt lösas i vatten?", true],
+        ["Är is vanligtvis mindre tät än flytande vatten?", true],
+        ["Kokar rent vatten vid ungefär 100 grader Celsius vid normalt lufttryck?", true],
+        ["Fryser rent vatten vid ungefär 0 grader Celsius vid normalt lufttryck?", true],
+        ["Är eld ett grundämne?", false],
+        ["Är blixtar en form av elektricitet?", true],
+        ["Kan metall leda elektricitet?", true],
+        ["Är trä vanligtvis en bättre elektrisk ledare än koppar?", false],
+        ["Är en magnet alltid starkast i mitten?", false],
+
+        ["Är elefanters betar gjorda av elfenben?", true],
+        ["Består elefantens betar till stor del av dentin, samma materialtyp som finns i tänder?", true],
+        ["Är elefanter däggdjur?", true],
+        ["Är en fladdermus en fågel?", false],
+        ["Är en fladdermus ett däggdjur?", true],
+        ["Är en pingvin en fågel?", true],
+        ["Kan alla fåglar flyga?", false],
+        ["Är en struts en fågel?", true],
+        ["Är en val en fisk?", false],
+        ["Är delfiner däggdjur?", true],
+        ["Andas valar luft?", true],
+        ["Har en bläckfisk tre hjärtan?", true],
+        ["Har en spindel åtta ben?", true],
+        ["Har en insekt vanligtvis sex ben?", true],
+        ["Har en myra åtta ben?", false],
+        ["Är en krabba ett däggdjur?", false],
+        ["Är en haj en sorts fisk?", true],
+        ["Har hajar skelett av vanligt ben?", false],
+        ["Kan vissa grodor andas genom huden?", true],
+        ["Är en ko ett rovdjur?", false],
+        ["Är en känguru ett pungdjur?", true],
+        ["Har giraffer blå tungor?", true],
+        ["Är en narval känd för sin långa spiralformade bet?", true],
+        ["Är en axolotl en sorts salamander?", true],
+        ["Är en koala en björn?", false],
+        ["Är en panda en sorts björn?", true],
+        ["Kan strutsar springa snabbt?", true],
+        ["Är en igelkott täckt av fjädrar?", false],
+        ["Är en sjöstjärna en fisk?", false],
+        ["Har en snigel vanligtvis ett skal?", true],
+
+        ["Är en banan botaniskt sett ett bär?", true],
+        ["Är en jordgubbe botaniskt sett ett äkta bär?", false],
+        ["Är en tomat botaniskt sett en frukt?", true],
+        ["Är en morot en rot?", true],
+        ["Växer potatis under jorden?", true],
+        ["Växer jordnötter under jorden?", true],
+        ["Är ananas en frukt?", true],
+        ["Är svamp en växt?", false],
+        ["Är broccoli en sorts blomma?", true],
+        ["Kan honung hålla sig ätbar mycket länge om den förvaras rätt?", true],
+        ["Är choklad vanligtvis gjord av kakaobönor?", true],
+        ["Är vanilj en krydda som kommer från en orkidé?", true],
+        ["Är saffran en av världens dyraste kryddor?", true],
+        ["Är wasabi och pepparrot samma växt?", false],
+        ["Är kaffe gjort av bönor från en växt?", true],
+        ["Är kokosnötter nötter i botanisk mening?", false],
+        ["Är vattenmelon en sorts melon?", true],
+        ["Är citroner vanligtvis sura?", true],
+        ["Är socker salt?", false],
+        ["Är honung gjord av bin?", true],
+
+        ["Har en vanlig fotboll fem hörn?", false],
+        ["Har en vanlig tärning sex sidor?", true],
+        ["Har en triangel tre hörn?", true],
+        ["Har en kvadrat fyra lika långa sidor?", true],
+        ["Är alla rektanglar också kvadrater?", false],
+        ["Är 9 gånger 9 lika med 81?", true],
+        ["Är 12 gånger 12 lika med 144?", true],
+        ["Är 1000 större än 999?", true],
+        ["Är 0 ett positivt tal?", false],
+        ["Är 1 ett primtal?", false],
+        ["Är 2 det enda jämna primtalet?", true],
+        ["Är 15 delbart med 3?", true],
+        ["Är 7 gånger 8 lika med 54?", false],
+        ["Är en kilometer längre än en meter?", true],
+        ["Är en liter samma volym som 1000 milliliter?", true],
+        ["Är ett kilogram 1000 gram?", true],
+        ["Är en minut 60 sekunder?", true],
+        ["Är en timme 100 minuter?", false],
+        ["Är en cirkel en figur utan hörn?", true],
+        ["Är summan av två udda tal alltid jämn?", true],
+
+        ["Kan en banan användas som telefon på riktigt?", false],
+        ["Kan en sko användas som blomkruka?", true],
+        ["Kan en vanlig stol flyga av sig själv?", false],
+        ["Kan en fisk cykla till skolan?", false],
+        ["Kan en människa äta soppa med en gaffel?", true],
+        ["Kan en vanlig bok läsa sig själv högt?", false],
+        ["Kan en hund ha blå ögon?", true],
+        ["Kan en katt ha fler än fyra ben?", true],
+        ["Kan en cykel ha tre hjul?", true],
+        ["Kan en fisk vara större än en människa?", true],
+        ["Kan en pingvin vara en fågel utan att kunna flyga?", true],
+        ["Kan en sköldpadda leva både på land och i vatten?", true],
+        ["Kan en vanlig sten växa till ett träd?", false],
+        ["Kan en vanlig människa andas i rymden utan utrustning?", false],
+        ["Kan en människa se genom en vanlig vägg?", false],
+        ["Kan en vanlig katt lägga hönsägg?", false],
+        ["Kan en papegoja härma mänskligt tal?", true],
+        ["Kan en kameleont ändra färg?", true],
+        ["Kan en vanlig spegel visa baksidan av ditt huvud utan en extra spegel?", false],
+        ["Kan en skugga finnas utan ljus?", false],
+        ["Kan en vattenpöl torka upp?", true],
+        ["Kan en vanlig ballong spricka?", true],
+        ["Kan en vanlig bok ha bilder?", true],
+        ["Kan en dörr vara gjord av glas?", true],
+        ["Kan en vanlig cykel ha en korg?", true],
+        ["Kan en hund vara mindre än en katt?", true],
+        ["Kan en katt vara större än en hund?", true],
+        ["Kan en vanlig människa ha fler än tio fingrar?", true],
+        ["Kan en vanlig människa hoppa över ett hus?", false],
+        ["Kan en vanlig stol bli hungrig?", false],
+        ["Kan en vanlig klocka visa fel tid?", true],
+        ["Kan en vanlig snögubbe smälta när det blir varmt?", true],
+        ["Kan en vanlig pappersbåt flyta en stund?", true],
+        ["Kan en hund ha en egen säng?", true],
+        ["Kan en vanlig bok vara gjord av vatten?", false],
+        ["Kan en vanlig fisk leva på land hela sitt liv utan hjälp?", false],
+        ["Kan en vanlig banan vara en planet?", false],
+        ["Kan en vanlig ekorre använda en fogsvans som verktyg?", false],
+        ["Kan en vanlig människa äta en banan med skalet på?", true],
+        ["Kan en vanlig bil ha fler än fyra hjul?", true],
+
+        ["Är en fogsvans ett verktyg som används för att såga?", true],
+        ["Är en fogsvans ett djur?", false],
+        ["Kan man hitta en fogsvans i en verktygslåda?", true],
+        ["Är en ekorre vanligtvis utrustad med en fogsvans?", false],
+        ["Är en hammare ett verktyg?", true],
+        ["Är en skruvmejsel ett musikinstrument?", false],
+        ["Kan en sked användas för att äta yoghurt?", true],
+        ["Är en tandborste till för att borsta tänderna?", true],
+        ["Kan en sax klippa papper?", true],
+        ["Är en tandläkare en person som arbetar med tänder?", true],
+        ["Är en brandbil vanligtvis rosa?", false],
+        ["Är en brandvarnare till för att varna om brand?", true],
+        ["Är en ubåt byggd för att kunna färdas under vatten?", true],
+        ["Är en helikopter försedd med rotorblad?", true],
+        ["Är ett flygplans vingar till för att hjälpa det att flyga?", true],
+        ["Är en ubåt samma sak som en ubåt som bara kan färdas på land?", false],
+        ["Är en rymdraket byggd för att kunna färdas ut i rymden?", true],
+        ["Är en kompass till för att visa riktningar?", true],
+        ["Är ett stetoskop ett verktyg som läkare kan använda?", true],
+        ["Är en termometer till för att mäta temperatur?", true]
+    ];
+
+    function shuffle(array) {
+        const copy = [...array];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function showSection(section) {
+        ["intro", "play", "end"].forEach(id => {
+            $(id).classList.toggle("hidden", id !== section);
+        });
+    }
+
+    function startGame() {
+        clearInterval(timer);
+        score = 0;
+        round = 0;
+        locked = false;
+        deck = shuffle(questions);
+
+        $("score").textContent = "0";
+        $("round").textContent = "0";
+        showSection("play");
+        nextQuestion();
+    }
+
+    function nextQuestion() {
+        if (deck.length === 0) deck = shuffle(questions);
+
+        currentQuestion = deck.pop();
+        round++;
+        locked = false;
+
+        $("round").textContent = round;
+        $("score").textContent = score;
+        $("question").textContent = currentQuestion[0];
+        $("message").textContent = "Välj JA eller NEJ!";
+        $("yesBtn").disabled = false;
+        $("noBtn").disabled = false;
+
+        startTime = performance.now();
+        clearInterval(timer);
+        timer = setInterval(updateTimer, 30);
+        updateTimer();
+    }
+
+    function updateTimer() {
+        const remaining = Math.max(0, TIME_LIMIT - (performance.now() - startTime));
+        $("timerBar").style.width = (remaining / TIME_LIMIT * 100) + "%";
+        $("timerBar").style.background = remaining < 1500 ? "#ff6677" : "#ffd34e";
+
+        if (remaining <= 0) finishGame("Tiden tog slut!");
+    }
+
+    function answer(value) {
+        if (locked) return;
+
+        if (value === currentQuestion[1]) {
+            locked = true;
+            clearInterval(timer);
+            score++;
+            $("score").textContent = score;
+            $("message").textContent = "RÄTT! Nästa fråga...";
+            $("yesBtn").disabled = true;
+            $("noBtn").disabled = true;
+            setTimeout(nextQuestion, 450);
+        } else {
+            finishGame("Fel svar!");
+        }
+    }
+
+    function finishGame(reason) {
+        if (locked) return;
+
+        locked = true;
+        clearInterval(timer);
+        $("yesBtn").disabled = true;
+        $("noBtn").disabled = true;
+
+        $("finalScore").textContent = score + " poäng";
+        $("endText").textContent =
+            reason + " Du klarade " + score +
+            (score === 1 ? " fråga." : " frågor.") +
+            " Försök slå ditt rekord!";
+
+        showSection("end");
+    }
+
+    $("startBtn").addEventListener("click", startGame);
+    $("againBtn").addEventListener("click", startGame);
+    $("yesBtn").addEventListener("click", () => answer(true));
+    $("noBtn").addEventListener("click", () => answer(false));
+
+    document.addEventListener("keydown", event => {
+        if ($("play").classList.contains("hidden")) return;
+        if (event.key.toLowerCase() === "j") answer(true);
+        if (event.key.toLowerCase() === "n") answer(false);
+    });
+})();
+</script>
+</body>
+</html>

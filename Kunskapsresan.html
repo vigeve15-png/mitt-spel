@@ -1,0 +1,957 @@
+
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kunskapsresan</title>
+<style>
+  :root {
+    --bg: #101827;
+    --panel: #1b2940;
+    --panel2: #263a56;
+    --text: #f3f6ff;
+    --muted: #b7c5dc;
+    --accent: #70e1c1;
+    --gold: #ffd166;
+    --red: #ff8585;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 22px;
+    color: var(--text);
+    background: radial-gradient(circle at top, #263d5b, var(--bg) 62%);
+    font-family: Arial, sans-serif;
+  }
+
+  .wrap { max-width: 1000px; margin: auto; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 8px; }
+  h2, h3 { margin-top: 0; }
+  p { line-height: 1.5; }
+  .muted { color: var(--muted); }
+  .small { font-size: .9rem; }
+  .hidden { display: none !important; }
+
+  .panel {
+    background: rgba(27, 41, 64, .97);
+    border: 1px solid #3b506d;
+    border-radius: 18px;
+    padding: 22px;
+    margin: 18px 0;
+    box-shadow: 0 12px 30px #0003;
+  }
+
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .field { flex: 1 1 220px; min-width: 0; }
+
+  button, input {
+    font: inherit;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  button {
+    border: 0;
+    background: var(--accent);
+    color: #102333;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform .12s, filter .12s;
+  }
+
+  button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  button.secondary { background: #425975; color: white; }
+  button.gold { background: var(--gold); }
+  button.danger { background: #e77b7b; color: #301313; }
+
+  input {
+    width: 100%;
+    background: #101c2d;
+    color: white;
+    border: 1px solid #536984;
+  }
+
+  label { display: block; margin: 12px 0 6px; color: var(--muted); }
+
+  .topline { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .stat {
+    background: #101c2d;
+    border-radius: 12px;
+    padding: 12px 16px;
+    min-width: 120px;
+  }
+  .stat strong { display: block; font-size: 1.35rem; margin-top: 4px; }
+  .coin { color: var(--gold); font-weight: bold; }
+
+  .topic {
+    background: var(--panel2);
+    border: 1px solid #4b617e;
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .topic h3 { margin-bottom: 8px; }
+
+  .progress {
+    height: 10px;
+    background: #101c2d;
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 14px 0;
+  }
+  .progress > div { height: 100%; background: var(--accent); width: 0%; transition: width .2s; }
+
+  .question { font-size: clamp(1.3rem, 3vw, 2rem); line-height: 1.35; }
+  .answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .answers button { min-height: 58px; background: #354c6a; color: white; text-align: left; }
+  .answers button.correct { background: #2b9979; }
+  .answers button.wrong { background: #a64e58; }
+
+  .hint {
+    border-left: 4px solid var(--gold);
+    background: #332f2a;
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin: 12px 0;
+  }
+  .hint p { margin: 8px 0 0; }
+  .hint.extra { border-color: #80b7ff; background: #202f43; }
+  .hint.smart { border-color: #c6a0ff; background: #302941; }
+
+  .feedback { font-weight: bold; min-height: 28px; }
+  .good { color: var(--accent); }
+  .bad { color: #ffaaaa; }
+  .footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topline">
+    <div>
+      <h1>🧭 Kunskapsresan</h1>
+      <p class="muted">Lär dig nya saker, samla mynt och använd ledtrådar när du fastnar.</p>
+    </div>
+    <div id="accountBar" class="row hidden">
+      <span id="accountName"></span>
+      <button class="secondary" onclick="logout()">Byt konto</button>
+    </div>
+  </header>
+
+  <section id="loginPanel" class="panel">
+    <h2>Välkommen!</h2>
+    <p class="muted">Skapa ett konto eller logga in för att spara ämnen, resultat och mynt på den här datorn.</p>
+    <div class="grid">
+      <div>
+        <h3>Skapa konto</h3>
+        <label for="newUser">Användarnamn</label>
+        <input id="newUser" maxlength="24" autocomplete="username" placeholder="Välj ett namn">
+        <label for="newPass">Lösenord</label>
+        <input id="newPass" type="password" autocomplete="new-password" placeholder="Minst 4 tecken">
+        <button style="margin-top:14px" onclick="register()">Skapa konto</button>
+      </div>
+      <div>
+        <h3>Logga in</h3>
+        <label for="loginUser">Användarnamn</label>
+        <input id="loginUser" autocomplete="username" placeholder="Ditt användarnamn">
+        <label for="loginPass">Lösenord</label>
+        <input id="loginPass" type="password" autocomplete="current-password" placeholder="Ditt lösenord">
+        <button class="secondary" style="margin-top:14px" onclick="login()">Logga in</button>
+      </div>
+    </div>
+    <p id="loginMessage" class="feedback"></p>
+    <p class="muted small">Kontot sparas bara i webbläsaren på den här datorn. Det är inte ett konto på en server.</p>
+  </section>
+
+  <main id="dashboard" class="hidden">
+    <section class="panel">
+      <div class="row">
+        <div class="stat">Mynt<strong class="coin" id="coinCount">0</strong></div>
+        <div class="stat">Rundor<strong id="roundCount">0</strong></div>
+        <div class="stat">Rätt svar<strong id="correctCount">0</strong></div>
+      </div>
+      <p class="muted small">Avsluta rundor för att få mynt. Ledtrådar kostar 20 eller 50 mynt.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Dina ämnen</h2>
+      <p class="muted">Välj ett ämne för att börja träna.</p>
+      <div id="topicList" class="grid"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Skapa ett eget ämne</h2>
+      <div class="row">
+        <div class="field">
+          <label for="topicName">Ämnets namn</label>
+          <input id="topicName" maxlength="40" placeholder="Till exempel: Rymden">
+        </div>
+        <div style="align-self:end">
+          <button onclick="createTopic()">Skapa ämne</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="customQuestionPanel" class="panel hidden">
+      <h2 id="customQuestionTitle">Lägg till en fråga</h2>
+      <div class="grid">
+        <div>
+          <label for="customQ">Fråga</label>
+          <input id="customQ" placeholder="Skriv frågan">
+          <label for="customA">Rätt svar</label>
+          <input id="customA" placeholder="Skriv svaret">
+          <label for="customWrong1">Fel svar 1</label>
+          <input id="customWrong1" placeholder="Ett möjligt fel svar">
+          <label for="customWrong2">Fel svar 2</label>
+          <input id="customWrong2" placeholder="Ett annat fel svar">
+        </div>
+        <div>
+          <label for="customHint1">Gratis ledtråd</label>
+          <input id="customHint1" placeholder="Förklara vad man ska tänka på">
+          <label for="customHint2">Extra ledtråd</label>
+          <input id="customHint2" placeholder="Ge ett konkret exempel">
+          <label for="customHint3">Smart ledtråd</label>
+          <input id="customHint3" placeholder="Ge en tydligare ledtråd utan svaret">
+          <button style="margin-top:14px" onclick="addCustomQuestion()">Spara frågan</button>
+        </div>
+      </div>
+      <p id="customMessage" class="feedback"></p>
+    </section>
+  </main>
+
+  <section id="quizPanel" class="panel hidden">
+    <div class="topline">
+      <div>
+        <p id="quizTopic" class="muted"></p>
+        <h2 id="questionCounter"></h2>
+      </div>
+      <div class="stat">Rätt på första försöket<strong id="roundScore">0</strong></div>
+    </div>
+
+    <div class="progress"><div id="progressBar"></div></div>
+    <p id="questionText" class="question"></p>
+
+    <div class="hint">
+      <strong>💡 Gratis ledtråd</strong>
+      <p id="freeHint"></p>
+    </div>
+
+    <div class="row" style="margin:14px 0">
+      <button id="extraHintButton" class="secondary" onclick="buyHint(1)">Extra ledtråd – 20 mynt</button>
+      <button id="smartHintButton" class="gold" onclick="buyHint(2)">Smart ledtråd – 50 mynt</button>
+    </div>
+
+    <div id="extraHintBox" class="hint extra hidden"></div>
+    <div id="smartHintBox" class="hint smart hidden"></div>
+
+    <div id="answerButtons" class="answers"></div>
+    <p id="quizFeedback" class="feedback"></p>
+    <div class="row">
+      <button id="nextButton" class="hidden" onclick="nextQuestion()">Nästa fråga →</button>
+      <button class="secondary" onclick="leaveQuiz()">Tillbaka till ämnen</button>
+    </div>
+  </section>
+
+  <section id="resultPanel" class="panel hidden">
+    <h2>Rundan är klar! 🎉</h2>
+    <p id="resultText"></p>
+    <div class="row">
+      <div class="stat">Mynt du fick<strong class="coin" id="earnedCoins">0</strong></div>
+      <div class="stat">Rätt på första försöket<strong id="finalScore">0</strong></div>
+    </div>
+    <p class="muted">Fortsätt träna för att lära dig mer. Du kan också lägga till egna frågor i dina ämnen.</p>
+    <button onclick="backToDashboard()">Tillbaka till ämnen</button>
+  </section>
+
+  <p class="footer">Dina framsteg sparas lokalt i webbläsaren.</p>
+</div>
+
+<script>
+const STORAGE_KEY = "kunskapsresan_accounts_v3";
+
+let accounts = loadAccounts();
+let currentUser = null;
+let currentTopicId = null;
+let quiz = null;
+
+const builtInTopics = [
+  {
+    id: "engelska",
+    name: "Engelska",
+    icon: "🌍",
+    questions: [
+      {
+        q: "Vad betyder det engelska ordet “careful”?",
+        a: "försiktig",
+        options: ["försiktig", "hungrig", "högljudd"],
+        hints: [
+          "Tänk dig att du bär ett fullt glas vatten över ett halt golv. Hur behöver du röra dig?",
+          "Ordet passar när du hanterar något ömtåligt och verkligen inte vill att det ska gå sönder.",
+          "Motsatsen är ungefär careless."
+        ]
+      },
+      {
+        q: "Vad betyder “ancient”?",
+        a: "forntida",
+        options: ["forntida", "framtida", "jätteliten"],
+        hints: [
+          "Tänk på något som hör hemma långt före våra mor- och farföräldrars tid.",
+          "Föreställ dig gamla romerska tempel, pyramider och civilisationer från tusentals år sedan.",
+          "Ordet beskriver något från en mycket avlägsen tid. Motsatsen kan vara modern."
+        ]
+      },
+      {
+        q: "Vilket engelskt verb betyder att göra något bättre?",
+        a: "improve",
+        options: ["improve", "forget", "borrow"],
+        hints: [
+          "Tänk på vad som händer med en färdighet när du övar på den under flera veckor.",
+          "Du kan göra detta med dina kunskaper, din engelska eller en idé som inte fungerar så bra ännu.",
+          "Ordet börjar med ”im” och är motsatsen till försämra."
+        ]
+      },
+      {
+        q: "Vad betyder “quiet”?",
+        a: "tyst",
+        options: ["tyst", "snabb", "blöt"],
+        hints: [
+          "Föreställ dig ett rum där alla försöker koncentrera sig och ingen vill störa.",
+          "Ett bibliotek är ofta en sådan plats.",
+          "Motsatsen är “loud”."
+        ]
+      },
+      {
+        q: "Vad betyder det engelska verbet “borrow”?",
+        a: "låna",
+        options: ["låna", "bygga", "glömma"],
+        hints: [
+          "Tänk på skillnaden mellan att få använda något tillfälligt och att få behålla det.",
+          "På biblioteket får du ta med en bok hem, men boken tillhör fortfarande biblioteket.",
+          "Fundera på perspektivet: du är personen som får saken, inte personen som ger bort den."
+        ]
+      },
+      {
+        q: "Vilket engelskt ord betyder “att upptäcka”?",
+        a: "discover",
+        options: ["discover", "decide", "describe"],
+        hints: [
+          "Dela upp ordet i två delar: ”dis” och ”cover”. Tänk på vad som händer när något som varit täckt plötsligt blir synligt.",
+          "Föreställ dig att du hittar en plats som ingen i din grupp tidigare känt till.",
+          "”Cover” betyder täcka. Tänk på vad som händer när man tar bort det som täcker något. Ordet börjar på ”dis”."
+        ]
+      },
+      {
+        q: "Vad betyder “instead”?",
+        a: "i stället",
+        options: ["i stället", "ibland", "tillsammans"],
+        hints: [
+          "Tänk på när din plan ändras: du tänkte göra en sak, men väljer ett annat alternativ.",
+          "“Jag tog te ___ kaffe” betyder att du valde te och inte kaffe.",
+          "Det engelska ordet börjar på I och används när något ersätter ett annat val."
+        ]
+      },
+      {
+        q: "Vad betyder “borrow” i meningen: “Can I borrow your pencil?”",
+        a: "Kan jag få låna din penna?",
+        options: [
+          "Kan jag få låna din penna?",
+          "Kan jag få köpa din penna?",
+          "Kan jag få ge dig min penna?"
+        ],
+        hints: [
+          "Lägg märke till att personen frågar om pennan, inte erbjuder dig något.",
+          "Tänk på vad som händer med pennan efter att personen har skrivit klart.",
+          "Samma verb som i “Can I ___ your book?”"
+        ]
+      }
+    ]
+  },
+  {
+    id: "matte",
+    name: "Matematik",
+    icon: "🔢",
+    questions: [
+      {
+        q: "Vad är 7 × 8?",
+        a: "56",
+        options: ["54", "56", "64"],
+        hints: [
+          "Dela upp sju gånger åtta i något du lättare kan räkna ut.",
+          "Räkna först sju gånger hälften av åtta. Vad behöver du göra med resultatet sedan?",
+          "Du kan tänka 7 × (5 + 2)."
+        ]
+      },
+      {
+        q: "Vad är hälften av 86?",
+        a: "43",
+        options: ["42", "43", "46"],
+        hints: [
+          "Dela upp talet i tiotal och ental innan du delar det.",
+          "Tänk på vad hälften av 80 är och vad hälften av 6 är.",
+          "Sätt ihop de två resultaten från din uppdelning."
+        ]
+      },
+      {
+        q: "Vilket tal är störst?",
+        a: "0,7",
+        options: ["0,07", "0,17", "0,7"],
+        hints: [
+          "Titta på siffran direkt efter kommatecknet. Den visar antalet tiondelar.",
+          "Lägg till en nolla sist där det behövs så att alla tal har två decimaler.",
+          "Jämför talen som hundradelar i stället för decimaler."
+        ]
+      },
+      {
+        q: "Vad är 144 ÷ 12?",
+        a: "12",
+        options: ["10", "12", "14"],
+        hints: [
+          "Division kan kontrolleras med multiplikation. Leta efter ett tal som tillsammans med 12 blir 144.",
+          "Tio tolvor blir 120. Hur mycket fattas för att komma till 144?",
+          "Dela upp 144 i 120 och 24. Hur många tolvor finns i varje del?"
+        ]
+      },
+      {
+        q: "En triangel har vinklarna 60° och 70°. Hur stor är den sista vinkeln?",
+        a: "50°",
+        options: ["40°", "50°", "60°"],
+        hints: [
+          "En triangel har alltid samma totala vinkelsumma, oavsett hur den ser ut.",
+          "Räkna först ihop de två vinklar du redan känner till.",
+          "De två kända vinklarna tar upp 130°. Hur mycket återstår av triangelns totala vinkelsumma?"
+        ]
+      }
+    ]
+  },
+  {
+    id: "geografi",
+    name: "Geografi",
+    icon: "🗺️",
+    questions: [
+      {
+        q: "Vilken är världens största ocean?",
+        a: "Stilla havet",
+        options: ["Atlanten", "Indiska oceanen", "Stilla havet"],
+        hints: [
+          "Tänk på den enorma vattenytan mellan östra Asien och västra Amerika.",
+          "Den är större än Atlanten och Indiska oceanen tillsammans.",
+          "På engelska heter den “Pacific Ocean”."
+        ]
+      },
+      {
+        q: "Vilket land har Tokyo som huvudstad?",
+        a: "Japan",
+        options: ["Japan", "Kina", "Sydkorea"],
+        hints: [
+          "Följ Asiens östkust på en karta och titta ute i havet efter en lång ögrupp.",
+          "Tänk på landet där Mount Fuji ligger och där sushi har en lång historia.",
+          "Landets namn börjar på J och huvudstadens namn börjar på T."
+        ]
+      },
+      {
+        q: "Vilken världsdel ligger Egypten främst i?",
+        a: "Afrika",
+        options: ["Europa", "Afrika", "Sydamerika"],
+        hints: [
+          "Hitta Saharaöknen på kartan och följ den mot öster och norr.",
+          "Tänk på vilken världsdel som också rymmer pyramiderna i Giza.",
+          "Världsdelen ligger direkt söder om Europa, på andra sidan Medelhavet."
+        ]
+      },
+      {
+        q: "Vad heter Sveriges största sjö?",
+        a: "Vänern",
+        options: ["Vättern", "Mälaren", "Vänern"],
+        hints: [
+          "Titta på kartan över Sveriges stora sjöar och jämför sjöarna i väster med dem längre österut.",
+          "Namnet på sjön påminner om namnet på staden Vänersborg.",
+          "Namnet börjar på V och slutar på “-nern”."
+        ]
+      },
+      {
+        q: "Vilket land ligger söder om USA och norr om Guatemala?",
+        a: "Mexiko",
+        options: ["Mexiko", "Kanada", "Brasilien"],
+        hints: [
+          "På kartan ligger landet mellan USA i norr och Centralamerika i söder.",
+          "Tänk på landet där Yucatánhalvön ligger.",
+          "Landets huvudstad heter Mexico City."
+        ]
+      }
+    ]
+  },
+  {
+    id: "vetenskap",
+    name: "Naturvetenskap",
+    icon: "🔬",
+    questions: [
+      {
+        q: "Vilken planet kallas den röda planeten?",
+        a: "Mars",
+        options: ["Venus", "Mars", "Jupiter"],
+        hints: [
+          "Tänk på planeten som ligger strax utanför jordens bana och ofta syns som en röd prick på natthimlen.",
+          "I romersk mytologi var planetens namne krigets gud.",
+          "Planetens namn är samma som månaden efter februari."
+        ]
+      },
+      {
+        q: "Vilken gas behöver människor för att kunna andas?",
+        a: "Syre",
+        options: ["Syre", "Kväve", "Helium"],
+        hints: [
+          "När du andas in tar lungorna upp en gas som blodet sedan transporterar till kroppens celler.",
+          "Tänk på gasen som växter släpper ut när de använder ljus, vatten och koldioxid.",
+          "Den kemiska formeln består av två O-tecken."
+        ]
+      },
+      {
+        q: "Vad kallas processen när växter använder solljus för att skapa socker?",
+        a: "Fotosyntes",
+        options: ["Förbränning", "Fotosyntes", "Avdunstning"],
+        hints: [
+          "Tänk på vad en växt behöver från solen för att kunna tillverka sin egen näring.",
+          "Det är processen som gör att en växt kan bygga upp näring med hjälp av ljus.",
+          "Ordet börjar med “foto”, som betyder ljus."
+        ]
+      },
+      {
+        q: "Vilket organ pumpar runt blodet i kroppen?",
+        a: "Hjärtat",
+        options: ["Lungorna", "Hjärtat", "Magsäcken"],
+        hints: [
+          "Tänk på den muskel som fortsätter arbeta även när du sover.",
+          "Det organet skapar trycket som får blodet att färdas runt i kroppen.",
+          "Organets namn är också namnet på symbolen ❤️."
+        ]
+      },
+      {
+        q: "Vilket tillstånd har vatten som is?",
+        a: "Fast",
+        options: ["Flytande", "Gas", "Fast"],
+        hints: [
+          "Jämför vatten i ett glas med en isbit. Vad kallas tillståndet när ämnet behåller sin egen form?",
+          "En sten behåller sin form utan att hällas i en behållare. Vilket tillstånd är det?",
+          "De tre vanliga tillstånden är fast, flytande och gas. Vilket passar is?"
+        ]
+      }
+    ]
+  }
+];
+
+function loadAccounts() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveAccounts() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+}
+
+function userData() {
+  return accounts[currentUser];
+}
+
+function cleanName(value) {
+  return value.trim().toLowerCase();
+}
+
+function register() {
+  const name = document.getElementById("newUser").value.trim();
+  const pass = document.getElementById("newPass").value;
+  const key = cleanName(name);
+
+  if (name.length < 2 || pass.length < 4) {
+    return loginMessage("Användarnamnet måste ha minst 2 tecken och lösenordet minst 4.", true);
+  }
+  if (accounts[key]) {
+    return loginMessage("Det användarnamnet finns redan.", true);
+  }
+
+  accounts[key] = {
+    name,
+    password: pass,
+    coins: 0,
+    rounds: 0,
+    correct: 0,
+    topics: [],
+    customQuestions: {}
+  };
+
+  saveAccounts();
+  currentUser = key;
+  showDashboard();
+}
+
+function login() {
+  const key = cleanName(document.getElementById("loginUser").value);
+  const pass = document.getElementById("loginPass").value;
+
+  if (!accounts[key] || accounts[key].password !== pass) {
+    return loginMessage("Fel användarnamn eller lösenord.", true);
+  }
+
+  currentUser = key;
+  showDashboard();
+}
+
+function loginMessage(message, error = false) {
+  const el = document.getElementById("loginMessage");
+  el.textContent = message;
+  el.className = "feedback " + (error ? "bad" : "good");
+}
+
+function logout() {
+  currentUser = null;
+  quiz = null;
+  document.getElementById("loginPanel").classList.remove("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("quizPanel").classList.add("hidden");
+  document.getElementById("resultPanel").classList.add("hidden");
+  document.getElementById("accountBar").classList.add("hidden");
+}
+
+function allTopics() {
+  const data = userData();
+  data.topics = data.topics || [];
+  data.customQuestions = data.customQuestions || {};
+
+  data.topics.forEach(topic => {
+    topic.questions = data.customQuestions[topic.id] || topic.questions || [];
+  });
+
+  return [...builtInTopics, ...data.topics];
+}
+
+function showDashboard() {
+  document.getElementById("loginPanel").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("quizPanel").classList.add("hidden");
+  document.getElementById("resultPanel").classList.add("hidden");
+  document.getElementById("accountBar").classList.remove("hidden");
+
+  document.getElementById("accountName").textContent = "👤 " + userData().name;
+  document.getElementById("coinCount").textContent = userData().coins;
+  document.getElementById("roundCount").textContent = userData().rounds;
+  document.getElementById("correctCount").textContent = userData().correct;
+
+  renderTopics();
+}
+
+function renderTopics() {
+  const container = document.getElementById("topicList");
+  container.innerHTML = "";
+
+  allTopics().forEach(topic => {
+    const card = document.createElement("div");
+    card.className = "topic";
+
+    const title = document.createElement("h3");
+    title.textContent = `${topic.icon || "📘"} ${topic.name}`;
+
+    const count = document.createElement("p");
+    count.className = "muted";
+    count.textContent = `${topic.questions.length} frågor`;
+
+    const start = document.createElement("button");
+    start.textContent = "Starta runda";
+    start.onclick = () => startQuiz(topic.id);
+
+    card.append(title, count, start);
+
+    if (topic.custom) {
+      const add = document.createElement("button");
+      add.className = "secondary";
+      add.style.marginLeft = "8px";
+      add.textContent = "Lägg till fråga";
+      add.onclick = () => openCustomQuestion(topic.id);
+      card.appendChild(add);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function createTopic() {
+  const name = document.getElementById("topicName").value.trim();
+
+  if (name.length < 2) {
+    alert("Skriv ett ämnesnamn med minst 2 tecken.");
+    return;
+  }
+
+  const id = "custom_" + Date.now();
+  userData().topics.push({
+    id,
+    name,
+    icon: "📘",
+    custom: true,
+    questions: []
+  });
+
+  userData().customQuestions[id] = [];
+  saveAccounts();
+  document.getElementById("topicName").value = "";
+  renderTopics();
+  openCustomQuestion(id);
+}
+
+function openCustomQuestion(topicId) {
+  currentTopicId = topicId;
+  const topic = allTopics().find(t => t.id === topicId);
+
+  document.getElementById("customQuestionTitle").textContent = "Lägg till en fråga i " + topic.name;
+  document.getElementById("customQuestionPanel").classList.remove("hidden");
+  document.getElementById("customQuestionPanel").scrollIntoView({ behavior: "smooth" });
+}
+
+function addCustomQuestion() {
+  const q = document.getElementById("customQ").value.trim();
+  const a = document.getElementById("customA").value.trim();
+  const w1 = document.getElementById("customWrong1").value.trim();
+  const w2 = document.getElementById("customWrong2").value.trim();
+  const h1 = document.getElementById("customHint1").value.trim();
+  const h2 = document.getElementById("customHint2").value.trim();
+  const h3 = document.getElementById("customHint3").value.trim();
+
+  if (!q || !a || !w1 || !w2 || !h1) {
+    return customMessage("Fyll i fråga, rätt svar, två fel svar och en gratis ledtråd.", true);
+  }
+
+  if ([a, w1, w2].some(x => x.toLowerCase() === "")) {
+    return customMessage("Kontrollera att alla svarsalternativ är ifyllda.", true);
+  }
+
+  const item = {
+    q,
+    a,
+    options: [a, w1, w2],
+    hints: [
+      h1,
+      h2 || "Tänk på ett konkret exempel där det här kan användas.",
+      h3 || "Försök koppla frågan till något du redan känner till."
+    ]
+  };
+
+  userData().customQuestions[currentTopicId].push(item);
+  saveAccounts();
+
+  ["customQ", "customA", "customWrong1", "customWrong2", "customHint1", "customHint2", "customHint3"]
+    .forEach(id => document.getElementById(id).value = "");
+
+  customMessage("Frågan sparades!", false);
+  renderTopics();
+}
+
+function customMessage(message, error) {
+  const el = document.getElementById("customMessage");
+  el.textContent = message;
+  el.className = "feedback " + (error ? "bad" : "good");
+}
+
+function startQuiz(topicId) {
+  const topic = allTopics().find(t => t.id === topicId);
+
+  if (!topic || topic.questions.length === 0) {
+    alert("Det här ämnet har inga frågor ännu. Lägg till några frågor först!");
+    if (topic && topic.custom) openCustomQuestion(topicId);
+    return;
+  }
+
+  currentTopicId = topicId;
+  const shuffled = [...topic.questions].sort(() => Math.random() - 0.5);
+
+  quiz = {
+    topic,
+    questions: shuffled,
+    index: 0,
+    firstTryCorrect: 0,
+    attempts: 0,
+    usedHints: {},
+    answered: false,
+    paid: false
+  };
+
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("resultPanel").classList.add("hidden");
+  document.getElementById("quizPanel").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quiz.questions[quiz.index];
+
+  quiz.answered = false;
+  quiz.attempts = 0;
+  quiz.usedHints = {};
+
+  document.getElementById("quizTopic").textContent = quiz.topic.name;
+  document.getElementById("questionCounter").textContent =
+    `Fråga ${quiz.index + 1} av ${quiz.questions.length}`;
+  document.getElementById("roundScore").textContent = quiz.firstTryCorrect;
+  document.getElementById("progressBar").style.width =
+    `${(quiz.index / quiz.questions.length) * 100}%`;
+  document.getElementById("questionText").textContent = q.q;
+  document.getElementById("freeHint").textContent = q.hints[0];
+
+  document.getElementById("extraHintBox").classList.add("hidden");
+  document.getElementById("smartHintBox").classList.add("hidden");
+  document.getElementById("extraHintButton").disabled = false;
+  document.getElementById("smartHintButton").disabled = false;
+  document.getElementById("quizFeedback").textContent = "";
+  document.getElementById("nextButton").classList.add("hidden");
+
+  const buttons = document.getElementById("answerButtons");
+  buttons.innerHTML = "";
+
+  [...q.options].sort(() => Math.random() - 0.5).forEach(option => {
+    const button = document.createElement("button");
+    button.textContent = option;
+    button.onclick = () => chooseAnswer(button, option);
+    buttons.appendChild(button);
+  });
+}
+
+function chooseAnswer(button, answer) {
+  if (quiz.answered) return;
+
+  const q = quiz.questions[quiz.index];
+  const feedback = document.getElementById("quizFeedback");
+
+  if (answer === q.a) {
+    quiz.answered = true;
+
+    if (quiz.attempts === 0) {
+      quiz.firstTryCorrect++;
+    }
+
+    button.classList.add("correct");
+    feedback.textContent = quiz.attempts === 0
+      ? "Rätt! Snyggt tänkt!"
+      : "Rätt! Bra att du fortsatte försöka.";
+    feedback.className = "feedback good";
+
+    document.getElementById("nextButton").classList.remove("hidden");
+    disableAnswers();
+    document.getElementById("roundScore").textContent = quiz.firstTryCorrect;
+  } else {
+    quiz.attempts++;
+    button.classList.add("wrong");
+    button.disabled = true;
+
+    if (quiz.attempts === 1) {
+      feedback.textContent = "Inte riktigt. Försök igen eller använd en extra ledtråd.";
+      feedback.className = "feedback bad";
+    } else {
+      quiz.answered = true;
+      feedback.textContent = "Inte rätt den här gången. Rätt svar var: " + q.a;
+      feedback.className = "feedback bad";
+      document.getElementById("nextButton").classList.remove("hidden");
+      disableAnswers();
+    }
+  }
+}
+
+function disableAnswers() {
+  document.querySelectorAll("#answerButtons button").forEach(button => {
+    button.disabled = true;
+  });
+}
+
+function buyHint(level) {
+  if (!quiz || quiz.answered) return;
+
+  const price = level === 1 ? 20 : 50;
+  const box = document.getElementById(level === 1 ? "extraHintBox" : "smartHintBox");
+  const button = document.getElementById(level === 1 ? "extraHintButton" : "smartHintButton");
+
+  if (quiz.usedHints[level]) return;
+
+  if (userData().coins < price) {
+    const feedback = document.getElementById("quizFeedback");
+    feedback.textContent = `Du behöver ${price} mynt för den här ledtråden.`;
+    feedback.className = "feedback bad";
+    return;
+  }
+
+  userData().coins -= price;
+  quiz.usedHints[level] = true;
+  saveAccounts();
+
+  const q = quiz.questions[quiz.index];
+  const hint = q.hints[level];
+
+  const heading = document.createElement("strong");
+  heading.textContent = level === 1 ? "Extra ledtråd" : "Smart ledtråd";
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = hint;
+
+  box.innerHTML = "";
+  box.append(heading, paragraph);
+  box.classList.remove("hidden");
+  button.disabled = true;
+
+  document.getElementById("coinCount").textContent = userData().coins;
+}
+
+function nextQuestion() {
+  if (!quiz) return;
+
+  quiz.index++;
+
+  if (quiz.index >= quiz.questions.length) {
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function finishQuiz() {
+  if (!quiz || quiz.paid) return;
+
+  quiz.paid = true;
+
+  const total = quiz.questions.length;
+  const correct = quiz.firstTryCorrect;
+
+  let earned = 5;
+  if (correct >= Math.ceil(total / 2)) earned += 5;
+  if (correct === total) earned += 10;
+
+  userData().coins += earned;
+  userData().rounds++;
+  userData().correct += correct;
+  saveAccounts();
+
+  document.getElementById("quizPanel").classList.add("hidden");
+  document.getElementById("resultPanel").classList.remove("hidden");
+  document.getElementById("earnedCoins").textContent = "+" + earned;
+  document.getElementById("finalScore").textContent = `${correct} av ${total}`;
+
+  document.getElementById("resultText").textContent =
+    correct === total
+      ? "Perfekt runda! Du fick alla rätt på första försöket."
+      : "Bra jobbat! Du har tränat och lärt dig mer.";
+}
+
+function leaveQuiz() {
+  quiz = null;
+  showDashboard();
+}
+
+function backToDashboard() {
+  quiz = null;
+  showDashboard();
+}
+</script>
+</body>
+</html>

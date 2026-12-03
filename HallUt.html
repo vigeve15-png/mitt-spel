@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Håll ut!</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    font-family: system-ui, Segoe UI, sans-serif; color: #f7f7ff;
+    background: radial-gradient(circle at 50% 15%, #27365e, #111528 65%, #0b0e1b);
+    padding: 18px;
+  }
+  .game { width: min(680px, 100%); text-align: center; }
+  h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4.5rem); letter-spacing: -.05em; }
+  .subtitle { color: #b8c5e8; margin: 6px 0 22px; }
+  .panel {
+    background: #171d35e8; border: 1px solid #354267; border-radius: 24px;
+    padding: clamp(18px, 4vw, 30px); box-shadow: 0 20px 70px #0005;
+  }
+  .character {
+    width: 120px; height: 120px; margin: 0 auto 12px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 4.2rem;
+    background: linear-gradient(145deg, #ffe58d, #ffae5d);
+    box-shadow: inset 0 -8px 0 #d98742, 0 10px 28px #0004;
+    transition: transform .3s, background .3s;
+  }
+  .character.bounce { animation: bounce .45s ease; }
+  @keyframes bounce { 50% { transform: translateY(-10px) rotate(6deg); } }
+  .speech {
+    min-height: 74px; display: grid; place-items: center; margin: 10px auto 18px;
+    padding: 14px 18px; max-width: 520px; background: #242d4b; border-radius: 16px;
+    color: #f5f6ff; font-size: clamp(1rem, 3vw, 1.2rem); line-height: 1.4;
+  }
+  .stats { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 18px; }
+  .stat { min-width: 125px; background: #10162a; border: 1px solid #303b5d; border-radius: 14px; padding: 10px 16px; }
+  .stat small { display: block; color: #9eadd3; font-size: .78rem; }
+  .stat strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  .hold {
+    width: min(330px, 100%); min-height: 86px; border: 0; border-radius: 22px;
+    color: #161a2c; font-weight: 900; font-size: 1.35rem; letter-spacing: .02em;
+    background: linear-gradient(180deg, #9cf7d2, #45d6a5); box-shadow: 0 8px 0 #229d77;
+    cursor: pointer; touch-action: none; user-select: none; transition: transform .08s, box-shadow .08s;
+  }
+  .hold:active, .hold.pressed { transform: translateY(6px); box-shadow: 0 2px 0 #229d77; }
+  .hold:disabled { cursor: default; opacity: .8; }
+  .hint { color: #9eadd3; font-size: .9rem; margin: 14px 0 0; }
+  .bottom { display:flex; justify-content:center; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  .secondary { border:1px solid #465477; background:#222b47; color:#e7ebff; border-radius:12px; padding:10px 16px; cursor:pointer; font:inherit; }
+  .secondary:hover { background:#303b5c; }
+  .progress { height: 8px; background:#0b1020; border-radius:99px; overflow:hidden; margin: 0 auto 18px; max-width:520px; }
+  .bar { width:0%; height:100%; background:linear-gradient(90deg,#ffbd69,#a3f4ca); transition:width .2s; }
+  .status { min-height: 24px; color:#b8c5e8; font-size:.9rem; }
+  .hidden { display:none !important; }
+  .fake { color:#ffdf91; font-weight:800; }
+  @media (max-width:420px) { .character { width:100px;height:100px;font-size:3.5rem; } .panel{padding:16px;} }
+</style>
+</head>
+<body>
+<main class="game">
+  <h1>Håll ut!</h1>
+  <p class="subtitle">Hur länge kan du hålla knappen utan att gå på figurens tricks?</p>
+  <section class="panel" aria-live="polite">
+    <div class="character" id="face">😏</div>
+    <div class="speech" id="speech">Tryck på knappen och håll kvar. Jag lovar att inte bli jobbig… typ.</div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="stats">
+      <div class="stat"><small>Tid</small><strong id="time">0.0 s</strong></div>
+      <div class="stat"><small>Ditt rekord</small><strong id="best">0.0 s</strong></div>
+    </div>
+    <button class="hold" id="hold">HÅLL INNE</button>
+    <p class="hint" id="hint">Håll med musen eller fingret. Släpper du, stannar rundan!</p>
+    <p class="status" id="status">Redo när du är.</p>
+    <div class="bottom">
+      <button class="secondary" id="restart">Börja om</button>
+      <button class="secondary" id="sound">Ljud: av</button>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const hold = $('hold'), speech = $('speech'), face = $('face'), timeEl = $('time');
+  const bestEl = $('best'), bar = $('bar'), status = $('status'), hint = $('hint');
+  let active = false, startedAt = 0, elapsed = 0, timer = null, lastLine = -1;
+  let best = Number(localStorage.getItem('hallutBest') || 0);
+  let soundOn = false, audioCtx = null, trickUsed = false;
+  bestEl.textContent = best.toFixed(1) + ' s';
+
+  const stages = [
+    {t:0, face:'😏', lines:['Oj, du tryckte faktiskt. Hur spännande.','Du kan släppa när du vill. Jag hade nog gjort det direkt.','Är det här din stora plan för dagen? Respekt… på ett sätt.']},
+    {t:5, face:'😒', lines:['Okej, du är lite mer envis än jag trodde.','Du vet att det bara är en knapp, va?','Jag skulle säga att du är uthållig, men jag vill inte ge dig för mycket cred.']},
+    {t:12, face:'😯', lines:['Vänta… du håller fortfarande? Okej då!','Det där var faktiskt ganska imponerande. Säg inget till någon.','Jag börjar få slut på förolämpningar. Det här är pinsamt för mig.']},
+    {t:22, face:'🙂', lines:['Du är riktigt bra på det här! Fortsätt om du vill.','Jag hejar på dig nu. Hur blev det så här?','Du har tålamod som en mästare. Jag menar det!']},
+    {t:35, face:'🥹', lines:['Du behöver inte bevisa något längre… men jag tror på dig!','Jag är stolt över dig. Nu känns det som att vi är ett lag.','Du är bäst! Fast ta pauser i verkligheten också, okej?']},
+    {t:50, face:'😱', lines:['NEJ, VÄNTA— JAG MENAR: DU KLARAR DET!','Jag skulle aldrig lura dig. Förutom kanske nyss.','Du har låst upp min hemliga respekt. Den är väldigt sällsynt.']}
+  ];
+  const trickLines = [
+    'SYSTEMMEDDELANDE: Du har vunnit! Släpp för att hämta priset. (…nä, det där var fejk.)',
+    'Oj! Knappen verkar ha fastnat. Du kan släppa… om du vill tro på mig.',
+    'GRATTIS! Du är dagens mästare! Bara ett litet test: släpper du nu så får du… ingenting. Håll kvar!',
+    'Jag har pratat med spelutvecklaren. Hen säger att du är grym. Jag hittade på det, men ändå!'
+  ];
+  function say(text, emoji) {
+    speech.textContent = text;
+    if (emoji) face.textContent = emoji;
+    face.classList.remove('bounce'); void face.offsetWidth; face.classList.add('bounce');
+  }
+  function stageFor(seconds) {
+    let current = stages[0];
+    for (const stage of stages) if (seconds >= stage.t) current = stage;
+    return current;
+  }
+  function update() {
+    if (!active) return;
+    elapsed = (performance.now() - startedAt) / 1000;
+    timeEl.textContent = elapsed.toFixed(1) + ' s';
+    bar.style.width = Math.min(100, elapsed / 60 * 100) + '%';
+    const stage = stageFor(elapsed);
+    const idx = stages.indexOf(stage);
+    if (idx !== lastLine) {
+      lastLine = idx;
+      const lines = stage.lines;
+      say(lines[Math.floor(Math.random() * lines.length)], stage.face);
+      status.textContent = elapsed < 12 ? 'Figuren är fortfarande lite kaxig…' : elapsed < 35 ? 'Okej, nu börjar den mjukna.' : 'Figuren hejar på dig!';
+    }
+    if (elapsed >= 18 && !trickUsed) {
+      trickUsed = true;
+      say(trickLines[Math.floor(Math.random() * trickLines.length)], '🤨');
+      speech.classList.add('fake');
+      setTimeout(() => speech.classList.remove('fake'), 1800);
+    }
+    if (elapsed >= 60 && Math.floor(elapsed) % 15 === 0 && Math.floor(elapsed) !== Math.floor(elapsed - .1)) {
+      say(trickLines[Math.floor(Math.random() * trickLines.length)], '🤯');
+    }
+    timer = requestAnimationFrame(update);
+  }
+  function start() {
+    if (active) return;
+    active = true; elapsed = 0; startedAt = performance.now(); lastLine = -1; trickUsed = false;
+    hold.textContent = 'HÅLL KVAR!';
+    hold.classList.add('pressed');
+    status.textContent = 'Rundan är igång. Släpp när du vill avsluta.';
+    hint.textContent = 'Fortsätt hålla med musen eller fingret.';
+    say('Du har börjat! Jag ska försöka vara snäll… kanske.', '😏');
+    timer = requestAnimationFrame(update);
+  }
+  function end() {
+    if (!active) return;
+    active = false;
+    cancelAnimationFrame(timer);
+    hold.classList.remove('pressed');
+    hold.textContent = 'FÖRSÖK IGEN';
+    const score = elapsed;
+    if (score > best) {
+      best = score;
+      localStorage.setItem('hallutBest', best.toFixed(1));
+      bestEl.textContent = best.toFixed(1) + ' s';
+      say(`NYTT REKORD! ${score.toFixed(1)} sekunder! Jag visste att du kunde det!`, '🏆');
+    } else {
+      say(`Du höll i ${score.toFixed(1)} sekunder. Bra jobbat! Jag har en känsla av att du kan slå det.`, '😊');
+    }
+    status.textContent = 'Rundan avslutad — redo för revansch?';
+    hint.textContent = 'Tryck på knappen för en ny runda.';
+    if (soundOn) beep();
+  }
+  function beep() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.frequency.value = 660; gain.gain.value = .08;
+      osc.start(); osc.stop(audioCtx.currentTime + .12);
+    } catch(e) {}
+  }
+  hold.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (!active) start();
+    else return;
+    hold.setPointerCapture?.(e.pointerId);
+  });
+  hold.addEventListener('pointerup', e => { if (active) end(); });
+  hold.addEventListener('pointercancel', () => { if (active) end(); });
+  hold.addEventListener('lostpointercapture', () => { if (active) end(); });
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && !e.repeat) { e.preventDefault(); if (!active) start(); }
+  });
+  window.addEventListener('keyup', e => { if (e.code === 'Space' && active) { e.preventDefault(); end(); } });
+  window.addEventListener('blur', () => { if (active) end(); });
+  $('restart').addEventListener('click', () => {
+    if (active) end();
+    active = false; elapsed = 0; cancelAnimationFrame(timer);
+    timeEl.textContent = '0.0 s'; bar.style.width = '0%';
+    hold.textContent = 'HÅLL INNE'; hold.classList.remove('pressed');
+    hint.textContent = 'Håll med musen eller fingret. Släpper du, stannar rundan!';
+    status.textContent = 'Redo när du är.';
+    say('Okej, ny runda! Jag ska vara ännu mer… mig själv.', '😏');
+  });
+  $('sound').addEventListener('click', () => {
+    soundOn = !soundOn;
+    $('sound').textContent = 'Ljud: ' + (soundOn ? 'på' : 'av');
+    if (soundOn) beep();
+  });
+})();
+</script>
+</body>
+</html>

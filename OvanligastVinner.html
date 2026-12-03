@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ovanligast vinner!</title>
+<style>
+:root{--bg:#101522;--panel:#1a2335;--panel2:#222e43;--text:#f4f7ff;--muted:#aab7ce;--accent:#8b7cff;--mint:#69e0bd;--gold:#ffd36e;--red:#ff8293}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#252d50 0,#101522 58%);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}button{border:0;cursor:pointer;font-weight:750;border-radius:12px;padding:12px 16px;color:#101522;background:var(--mint);transition:transform .12s,filter .12s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.secondary{background:var(--panel2);color:var(--text);border:1px solid #35435e}.purple{background:var(--accent);color:white}.gold{background:var(--gold)}.wrap{max-width:980px;margin:auto;padding:24px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{font-weight:900;letter-spacing:-.04em;font-size:clamp(22px,4vw,32px)}.brand span{color:var(--mint)}.pill{background:#29354b;color:var(--muted);border:1px solid #3b4964;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}.panel{background:linear-gradient(145deg,rgba(30,41,62,.97),rgba(24,32,49,.97));border:1px solid #34415b;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 55px #0003}.hidden{display:none!important}.hero{text-align:center;padding:clamp(28px,6vw,58px) 20px}.hero .emoji{font-size:58px}.hero h1{font-size:clamp(30px,6vw,54px);line-height:1.04;letter-spacing:-.04em;margin:12px 0}.hero p{color:var(--muted);max-width:600px;margin:12px auto 24px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.center{text-align:center}.muted{color:var(--muted)}.small{font-size:13px}.modegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:20px 0}.mode{background:var(--panel2);color:var(--text);border:1px solid #3b4964;text-align:left;padding:18px}.mode strong{display:block;font-size:18px;margin:5px 0}.mode span{font-size:13px;color:var(--muted);font-weight:500}.mode .ico{font-size:28px}.input{width:100%;padding:14px 15px;border-radius:12px;border:1px solid #43516c;background:#111a2a;color:var(--text);outline:none}.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b7cff33}.field{display:grid;gap:7px;margin:14px 0}.label{font-weight:750;font-size:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{background:#111a2a;border:1px solid #303d55;border-radius:14px;padding:12px;text-align:center}.stat b{display:block;font-size:23px}.stat span{font-size:12px;color:var(--muted)}.progress{height:8px;background:#111a2a;border-radius:99px;overflow:hidden;margin:12px 0 20px}.progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--mint));width:0;transition:width .25s}.question{font-size:clamp(25px,4vw,38px);font-weight:900;line-height:1.15;letter-spacing:-.03em;margin:8px 0 16px}.promptbox{background:#111a2a;border:1px solid #303d55;border-radius:16px;padding:18px;margin:18px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.answerbox{background:#111a2a;border:1px solid #303d55;border-radius:15px;padding:16px;min-height:115px}.answerbox h3{margin:0 0 8px;font-size:13px;color:var(--muted)}.answerbox p{font-size:18px;font-weight:800;margin:0;overflow-wrap:anywhere}.scoreline{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#111a2a;border-radius:12px;padding:12px 14px;margin:8px 0}.scoreline strong{font-size:20px}.tag{font-size:12px;font-weight:800;background:#2c3951;color:#cbd6e9;border-radius:99px;padding:5px 9px}.tag.win{background:#224d48;color:#8ef0d2}.hint{background:#2b294b;border:1px solid #514a8a;border-radius:12px;padding:14px;margin:12px 0;color:#e3ddff}.hint b{display:block;margin-bottom:4px}.notice{padding:12px 14px;background:#222e43;border-radius:12px;color:var(--muted);font-size:13px}.footer{margin-top:16px;color:var(--muted);font-size:12px;text-align:center}.result{font-size:clamp(30px,6vw,48px);font-weight:950;letter-spacing:-.04em}.coins{color:var(--gold);font-weight:900}.divider{height:1px;background:#34415b;margin:18px 0}
+@media(max-width:600px){.answers{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px 5px}.stat b{font-size:19px}.top{align-items:flex-start}.panel{border-radius:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">OVANLIGAST <span>VINNER!</span></div><div class="pill" id="wallet">🪙 0 pengar</div></header>
+<section class="panel hero" id="home">
+<div class="emoji">🧠✨</div><h1>Tänk annorlunda.<br><span style="color:var(--mint)">Vinn stort.</span></h1>
+<p>Svara rätt – men så ovanligt som möjligt. Spela mot en kompis på samma skärm eller utmana en AI. Tre frågor per match!</p>
+<div class="modegrid">
+<button class="mode" onclick="setup('bot')"><span class="ico">🤖</span><strong>Spela mot AI</strong><span>Utmana en bot som försöker tänka kreativt.</span></button>
+<button class="mode" onclick="setup('local')"><span class="ico">👥</span><strong>1v1 med kompis</strong><span>Två spelare, samma enhet. Svara i turordning.</span></button>
+</div>
+<div class="notice">Spelet innehåller en stor frågebank med hundratals frågor. Varje match väljer tre olika frågor.</div>
+</section>
+<section class="panel hidden" id="setup">
+<h2>Gör er redo</h2><p class="muted">Välj namn och starta matchen.</p>
+<div class="field"><label class="label" for="p1">Spelare 1</label><input class="input" id="p1" maxlength="20" value="Du"></div>
+<div class="field" id="p2field"><label class="label" for="p2">Spelare 2</label><input class="input" id="p2" maxlength="20" value="Kompis"></div>
+<div class="row"><button class="secondary" onclick="goHome()">Tillbaka</button><button onclick="startGame()">Starta matchen →</button></div>
+</section>
+<section class="panel hidden" id="game">
+<div class="stats"><div class="stat"><span>FRÅGA</span><b id="roundStat">1/3</b></div><div class="stat"><span>DIN TOTALPOÄNG</span><b id="score1">0</b></div><div class="stat"><span id="score2label">AI:NS TOTAL</span><b id="score2">0</b></div></div>
+<div class="progress"><div id="progress"></div></div>
+<div class="pill" id="turnPill">Din tur</div>
+<div class="promptbox"><div class="small muted">FRÅGAN</div><div class="question" id="question">Frågan visas här</div><div class="small muted">Skriv ett svar som är korrekt – men som få andra skulle komma på.</div></div>
+<div id="hintArea"></div>
+<div class="field"><label class="label" id="answerLabel" for="answer">Ditt svar</label><input class="input" id="answer" maxlength="140" placeholder="Skriv ditt ovanliga svar här…"></div>
+<div class="row" style="margin-bottom:14px"><button class="secondary" id="hintBtn" onclick="buyHint()">🪄 Köp en hint – 250</button><button id="submitBtn" onclick="submitAnswer()">Lås in svaret</button></div>
+<div id="roundResult" class="hidden"></div>
+<div class="row hidden" id="nextRow"><button onclick="nextRound()">Nästa fråga →</button></div>
+<div class="footer">Bäst av 3 rundor · Vinn en runda och få 100 pengar · Hints kostar 250 pengar</div>
+</section>
+<section class="panel hidden center" id="end">
+<div class="emoji">🏆</div><div class="result" id="winnerText">Matchen är slut!</div><p class="muted" id="endSub"></p>
+<div class="stats"><div class="stat"><span id="endName1">Spelare 1</span><b id="endScore1">0</b></div><div class="stat"><span id="endName2">Spelare 2</span><b id="endScore2">0</b></div><div class="stat"><span>VINNARBONUS</span><b class="coins">+100 🪙</b></div></div>
+<div class="row"><button class="secondary" onclick="goHome()">Hem</button><button onclick="startGame()">Spela igen ↻</button></div>
+</section>
+<div class="footer">Poängen är spelets uppskattning av hur ovanligt ett svar är – inte en riktig undersökning av alla människor.</div>
+</div>
+<script>
+const questions = [
+["Vad kan man göra med ett kycklingägg?",["baka en kaka","göra en äggkopp av skalet","måla skalet","använda det som en liten maracas","göra pappersmaché","plantera krasse i skalet"]],
+["Vad kan man hitta i en skolväska?",["böcker","en bortglömd banan","en hemlig skattkarta","en liten sten som betyder något","ett vykort från framtiden","en strumpa utan partner"]],
+["Vad kan man göra med en gammal strumpa?",["städa","göra en handdocka","göra en minipåse för småsaker","bygga en snögubbe av strumpor","göra ett mjukt skydd till en krukväxt","göra en maskot"]],
+["Vad kan man använda en kartong till?",["förvara saker","bygga ett slott","göra en robotdräkt","skapa en egen brädspelsstad","göra en skuggbio","bygga ett fågelhus"]],
+["Vad kan man göra när det regnar?",["ta ett paraply","hoppa i vattenpölar","mäta regndroppar","rita en karta över pölarna","lyssna efter regnets rytm","göra ett regnväder-quiz"]],
+["Vad kan man använda en sked till, förutom att äta?",["röra om","spela musik","spegla en miniatyrbild","göra en liten katapult för pappersbollar","mäta hur varmt teet är","skapa en skedorkester"]],
+["Vad kan man göra med en tom glasburk?",["förvara knappar","göra en snöglob","bygga ett miniterrarium","göra en lykta","skapa ett ljudinstrument","göra en burk med framtidsbrev"]],
+["Vad kan man göra med ett gem?",["hålla ihop papper","göra en liten skulptur","markera en karta","bygga en miniatyrbro","göra ett bokmärke","skapa ett mönster"]],
+["Vad kan man använda en kudde till?",["sova på","bygga en koja","göra en mjuk hinderbana","ha en kuddkonsert","göra en scen till gosedjur","skapa ett kuddberg"]],
+["Vad kan man göra med en gammal tidning?",["läsa nyheter","slå in en present","vika en pappershatt","göra papperspärlor","skapa en collagebild","bygga en pappersstad"]],
+["Vad kan man göra med en citron?",["pressa saft","göra citronbatteri i ett experiment","använda som stämpel","göra en gul färgpalett","skapa ett surt smaktest","göra en citronbåt"]],
+["Vad kan man göra med en plastflaska?",["återvinna den","göra en vattenkanna","bygga en raketmodell","göra ett miniväxthus","skapa en flaskorkester","göra en sensorisk regnmätare"]],
+["Vad kan man hitta under en soffa?",["damm","en borttappad fjärrkontroll","en leksak från flera år sedan","en hemlig lapp","en hel samling hårsnoddar","en gammal skatt"]],
+["Vad kan man göra med en pinne?",["rita i sanden","bygga en koja","göra en trollstav","skapa en liten flaggstång","göra en naturmobil","bygga en miniatyrbro"]],
+["Vad kan man använda en spegel till?",["kolla frisyren","göra ljusreflexer","skapa en periskopmodell","göra ett spegelmönster","studera hur ljus studsar","göra en liten spegellabyrint"]],
+["Vad kan man göra med en gammal sko?",["lämna till återbruk","göra en blomkruka","bygga en fantasifigur","göra en fågelmatare","skapa ett skulpturprojekt","göra en miniatyrbåtmodell"]],
+["Vad kan man göra med en ballong?",["blåsa upp den","göra en ballongraket","skapa ett statiskt elektricitetsexperiment","göra en ballongdjurfigur","bygga en liten luftballongmodell","göra en ballongorkester"]],
+["Vad kan man använda en linjal till?",["mäta","rita raka linjer","göra ett rytminstrument","bygga en miniatyrstege","skapa ett mönster","göra en pappersflygplansstartbana"]],
+["Vad kan man göra med en isbit?",["kyla en dryck","studera hur den smälter","göra ett litet isslott","måla med färgat vatten som fryser","göra en tidskapsel i is","jämföra hur snabbt olika saker smälter"]],
+["Vad kan man göra med en gammal nyckel?",["återvinna metall","göra ett smycke","skapa en skattjakt","göra en liten skulptur","hänga den som dekoration","skriva en fantasiberättelse om den"]],
+["Vad kan man använda en hink till?",["bära vatten","bygga ett sandslott","göra en trumma","odla potatis","göra en minidamm","skapa en hinktelefon med snöre"]],
+["Vad kan man göra med en papperspåse?",["bära mat","göra en mask","bygga en pappersstad","göra en skuggfigur","skapa en överraskningspåse","göra en liten drake"]],
+["Vad kan man göra med en gammal karta?",["hitta vägen","planera en skattjakt","göra ett collage","vika en pappersbåt","skapa en fantasivärld","göra ett pussel"]],
+["Vad kan man använda en hårsnodd till?",["sätta upp håret","hålla ihop pennor","göra ett enkelt rytmexperiment","markera en sida i en bok","göra en liten katapult för bomull","skapa en färgkodning"]],
+["Vad kan man göra med en potatis?",["koka den","göra potatistryck","odla en potatisplanta","göra en potatisfigur","göra ett batteriexperiment","skapa en potatisstämpel"]],
+["Vad kan man använda en gammal CD-skiva till?",["återvinna den","göra en solfångare","skapa en mosaik","göra en snurrande dekoration","studera ljusreflexer","bygga en miniatyrrobotdekoration"]],
+["Vad kan man göra med en tennisboll?",["spela tennis","göra en massageboll","bygga en bollfigur","använda som mål för kastlek","göra en liten planetmodell","skapa en bollstudsundersökning"]],
+["Vad kan man göra med en pappersklämma?",["hålla papper","göra ett bokmärke","bygga en liten kedja","göra en skulptur","markera en spelplan","skapa en miniatyrhängare"]],
+["Vad kan man göra med en gammal handduk?",["torka sig","sy en tygpåse","göra en picknickfilt","skapa en handduksdocka","göra en liten matta","bygga en mjuk hinderbana"]],
+["Vad kan man använda en kopp till, förutom att dricka?",["förvara pennor","odla en liten växt","göra en ljuslykta","skapa en kopptrumma","sortera småsaker","göra en miniatyrträdgård"]],
+["Vad kan man göra med en apelsinskal?",["kompostera det","göra ett doftande pynt","skapa en liten skål","göra ett mönster","använda som naturlig stämpel","göra en apelsinskalbåt"]],
+["Vad kan man använda en gammal kalender till?",["återvinna papper","göra en planeringstavla","skapa ett collage","göra ett datumspel","vika pappersstjärnor","skriva en berättelse om varje månad"]],
+["Vad kan man göra med en snörebit?",["binda ihop saker","göra en enkel telefon med muggar","skapa en liten hängande dekoration","göra en knututmaning","rita en form med snöret","bygga en miniatyrbro"]],
+["Vad kan man göra med en tom konservburk?",["återvinna den","göra en pennhållare","bygga en trumma","göra en kruka","skapa en burkrobot","göra en vindklocka"]],
+["Vad kan man använda en ficklampa till?",["lysa i mörker","göra skuggteater","hitta på en kod med ljusblinkningar","studera reflexer","göra en minifyr","skapa en ljusjakt"]],
+["Vad kan man göra med ett löv?",["pressa det i en bok","göra ett lövcollage","studera bladnerver","göra ett lövtryck","skapa en liten lövfigur","sortera löv efter form"]],
+["Vad kan man göra med en gammal tandborste?",["rengöra små saker","måla stänkbilder","städa skarvar","göra en liten skulptur","skapa ett mönster med borst","använda som modellpensel"]],
+["Vad kan man göra med en pappersmugg?",["dricka ur den","göra en maracas","bygga ett torn","göra en telefon med snöre","skapa en miniscen","göra en pappersmuggrobot"]],
+["Vad kan man använda en gammal mössa till?",["skänka bort den","göra en gosedjursmössa","förvara små mjuka saker","göra en dockteaterfigur","skapa en vinterdekoration","göra en tygpåse"]],
+["Vad kan man göra med en träkloss?",["bygga ett torn","göra en stämpel","skapa en miniatyrstad","rita ett mönster","bygga en bro","göra en figur"]],
+["Vad kan man göra med ett snäckskal?",["dekorera en kruka","göra ett smycke","studera mönstret","skapa en miniatyrskål","göra en ljuddekoration","bygga en liten fantasifigur"]],
+["Vad kan man göra med en gammal låda?",["förvara saker","bygga en koja för gosedjur","göra en dockteater","skapa en lådrobot","göra en miniatyrbutik","bygga en hemlig brevlåda"]],
+["Vad kan man göra med en morot?",["äta den","göra ett morotstryck","odla morotsblast","skapa en morotsfigur","göra ett färgexperiment","göra en morotsstämpel"]],
+["Vad kan man göra med en gammal nyckelring?",["hålla nycklar","göra en liten dekoration","sortera nycklar efter färg","skapa en miniberlock","göra en skattjaktssymbol","bygga en liten mobil"]],
+["Vad kan man göra med en tvättklämma?",["hänga tvätt","hålla fast papper","göra en liten figur","bygga en miniatyrbro","skapa en klämorkester","göra en fotohållare"]],
+["Vad kan man göra med en tom toarulle?",["återvinna den","göra en kikare","bygga en kulbana","skapa en liten raketmodell","göra en servettring","bygga ett torn"]],
+["Vad kan man göra med en vattenpöl?",["hoppa över den","mäta hur djup den är","studera speglingar","göra en pölkarta","se hur moln speglas","jämföra ringar från regndroppar"]],
+["Vad kan man göra med en gammal kalenderbild?",["göra ett collage","slå in en liten present","göra ett bokmärke","skapa ett pussel","göra ett vykort","bygga en pappersmobil"]],
+["Vad kan man göra med en bit krita?",["rita på asfalt","göra en hopphage","rita skuggor","göra en hemlig symbolkarta","skapa en färggradient","mäta hur länge ett regn suddar bort den"]],
+["Vad kan man göra med en tepåse efter teet?",["kompostera den","använda som färgexperiment","göra en liten pappersbåt","studera hur färg sprider sig","göra ett doftprov","skapa ett konsttryck"]],
+["Vad kan man göra med en gammal filt?",["ha picknick","bygga en koja","göra en mjuk scen","skapa en filtfigur","göra en läshörna","bygga ett gosedjursfort"]],
+["Vad kan man använda en tom äggkartong till?",["sortera småsaker","så frön","göra en larvfigur","bygga en ljuddämpande modell","göra ett färgsorteringsspel","skapa en miniatyrstad"]],
+["Vad kan man göra med en gammal cd-spindel eller plastburk?",["förvara småsaker","göra en pennhållare","skapa en miniträdgård","göra ett sorteringsspel","bygga en dekoration","göra en liten behållare för skruvar"]],
+["Vad kan man göra med en bit folie?",["slå in mat","göra en foliefigur","studera speglingar","skapa en liten båtmodell","göra ett mönstertryck","testa hur olika former flyter"]],
+["Vad kan man använda en gammal skokartong till?",["förvara skor","göra ett dockhus","bygga en miniatyrbiograf","skapa en hemlig brevlåda","göra en skuggteater","bygga en modellstad"]],
+["Vad kan man göra med en gammal t-shirt?",["skänka bort den","göra en tygpåse","göra en docktröja","skapa ett tygcollage","göra en fläta av tygremsor","göra en kudde"]],
+["Vad kan man göra med en glasspinne?",["bygga ett litet hus","göra ett bokmärke","skapa en miniatyrbro","göra en pusselbit","bygga en liten katapult för pappersbollar","göra en figur"]],
+["Vad kan man göra med en gammal knapp?",["sy fast den","göra ett smycke","sortera ett mönster","skapa en miniatyrplanet","göra en spelmarkör","göra knappkonst"]],
+["Vad kan man göra med en pappersbit?",["skriva en lapp","vika en origamifigur","göra en pappersflygare","skapa ett hemligt meddelande","göra ett minipussel","bygga en pappersbro"]],
+["Vad kan man göra med en gammal blomkruka?",["plantera blommor","göra en pennhållare","skapa en miniträdgård","göra en krukfigur","bygga ett litet insektshotell","göra en dekoration"]],
+["Vad kan man göra med en sten?",["lägga den i en samling","måla den","göra en balansutmaning","skapa en stenvägvisare","göra en liten stenfigur","rita en karta över stenens mönster"]],
+["Vad kan man göra med en gammal CD-fodral?",["förvara skivan","göra en bildram","skapa en miniatyrutställning","göra ett genomskinligt collage","bygga en liten skylt","göra ett pussel"]],
+["Vad kan man göra med en trådspole?",["förvara tråd","göra en snurrleksak","bygga en miniatyrpelare","skapa ett mönster","göra en liten figur","använda som modellhjul"]],
+["Vad kan man göra med en gammal reflex?",["sätta den på en väska","göra en dekoration","studera hur den reflekterar ljus","skapa en reflexjakt","göra en synlig markör","göra en liten reflexfigur"]],
+["Vad kan man göra med en pappersservett?",["torka upp spill","vika en ros","göra en servettfigur","skapa ett pappersmönster","göra ett färgtest","vika en liten båt"]],
+["Vad kan man göra med en gammal skärbräda?",["använda i köket","göra en ritplatta","skapa en skylt","göra en miniatyrscen","använda som bas för modellbygge","göra en sorteringsyta"]],
+["Vad kan man göra med en tom kryddburk?",["förvara kryddor","sortera pärlor","göra en liten lykta","skapa en ljudburk","göra en minikruka","förvara små byggdelar"]],
+["Vad kan man göra med ett paraply som gått sönder?",["lämna till återvinning","använda tyget till en påse","göra en dekoration","bygga en modell av en fallskärm","skapa en skuggduk","göra ett fantasiföremål"]],
+["Vad kan man göra med en gammal bok?",["läsa den igen","göra en hemlig förvaringslåda","skapa en bokskulptur","göra ett bokmärke","bygga en liten bokhylla av miniatyrböcker","göra ett citatcollage"]],
+["Vad kan man göra med en bit bubbelplast?",["skydda paket","göra ett prasselinstrument","måla bubbeltryck","skapa en taktil bild","göra en liten modell","jämföra bubblors mönster"]],
+["Vad kan man göra med en gammal fjärrkontroll?",["återvinna den","använda som rekvisita","göra en låtsaskontroll till ett spel","skapa en robotmodell","bygga en prylutställning","göra en detektivgåta"]],
+["Vad kan man göra med en tom mjölkkartong?",["återvinna den","göra en fågelmatare","bygga en miniatyrbåt","göra ett litet hus","skapa en vattenkanna","göra en planteringskruka"]],
+["Vad kan man göra med en gammal penna?",["skriva med den","göra en liten skulptur","bygga en pennfigur","göra ett mönsterverktyg","skapa en miniatyrflagga","göra en rekvisita till en docka"]],
+["Vad kan man göra med en gammal kalenderdag?",["återvinna pappret","skriva ett minne på den","göra ett pappersflygplan","skapa en tidskapsel","göra ett datum-pussel","göra ett collage"]],
+["Vad kan man göra med en apelsin?",["äta den","göra ett mönstertryck","skapa en apelsinlykta med vuxenhjälp","göra ett dofttest","bygga en apelsinbåt","göra ett färgexperiment"]],
+["Vad kan man göra med en gammal reflexväst?",["använda den vid behov","göra en synlighetsdemonstration","sy en liten väska av tyg","skapa en säkerhetsmaskot","göra en färgkollage","använda som scenrekvisita"]],
+["Vad kan man göra med en bit kartong och snöre?",["göra en skylt","bygga en liten hissmodell","skapa en pappersmarionett","göra en flagga","bygga en miniatyrbro","göra ett enkelt rörligt konstverk"]],
+["Vad kan man göra med en gammal leksaksbil?",["leka med den","bygga en bilbana","göra en modellutställning","skapa en hinderbana","göra en berättelse om bilen","mäta hur långt den rullar"]],
+["Vad kan man göra med en gammal kalenderklocka?",["återvinna den","göra en rekvisita","bygga en tidsmaskinmodell","skapa ett klockspel","göra en tidslinje","göra en dekoration"]],
+["Vad kan man göra med en bit garn?",["sticka eller virka","göra en garnboll","skapa ett garnmönster","göra en liten väv","bygga en miniatyrhängmatta","göra en färgkodad karta"]],
+["Vad kan man göra med en gammal termos?",["hålla dryck varm","förvara pennor","göra en miniväxtbehållare","skapa en ljudburk","göra en prylvas","använda som rekvisita"]],
+["Vad kan man göra med en gammal bricka?",["bära fika","göra en spelbräda","skapa en miniatyrutställning","göra en sorteringsyta","måla ett mönster","bygga en liten scen"]],
+["Vad kan man göra med ett kvitto?",["kolla summan","göra ett papperscollage","skapa en minitidslinje","vika en pappersstjärna","göra ett matteproblem","göra en skattjakt-ledtråd"]],
+["Vad kan man göra med en gammal kalenderpärm?",["förvara papper","göra en scrapbook","skapa en samlingsbok","göra ett kortspel","bygga en miniatyrmeny","samla idéer i den"]],
+["Vad kan man göra med en tom skokartong och papper?",["göra ett dockhus","bygga en teater","skapa en miniatyrbutik","göra ett pusselrum","bygga en modell av en rymdstation","skapa ett litet museum"]],
+["Vad kan man göra med en gammal handfläkt?",["svalka sig","göra en dekoration","studera luftens rörelse","skapa en pappersblomma","göra en liten scenrekvisita","göra ett mönster"]],
+["Vad kan man göra med en gammal glasögonbåge?",["lämna till återbruk","göra en rekvisita","skapa en miniatyrfigur","göra en konstdekoration","bygga en modell","använda som ram för ett litet konstverk"]],
+["Vad kan man göra med en gammal kalender och färgpennor?",["planera veckan","göra en färgkodad karta","skapa ett bildspel på papper","göra ett vanespel","rita en fantasikalender","göra en egen högtidsdag"]],
+["Vad kan man göra med en liten magnet?",["sätta upp en lapp","testa vilka saker som fastnar","göra en magnetisk labyrint","sortera metallföremål","skapa en magnetfiskedamm","göra en enkel kompassmodell"]],
+["Vad kan man göra med en tom yoghurtbägare?",["återvinna den","så ett frö","göra en liten trumma","sortera pärlor","bygga en minifigur","göra en vattenmätare"]],
+["Vad kan man göra med en gammal reflexbricka?",["sätta den på cykeln","göra en ljusreflexlek","skapa en synlighetsfigur","göra en markör till en karta","studera ljus i mörker","göra ett reflexmönster"]],
+["Vad kan man göra med ett kvastskaft?",["sopa golvet","göra en käpphäst","bygga en koja","göra en flaggstång","skapa en balansövning","göra en modell av en mast"]],
+["Vad kan man göra med en gammal plastmapp?",["förvara papper","göra en skylt","skapa ett collage","göra en genomskinlig ficka för spelkort","bygga en pappersmodell","sortera teckningar"]],
+["Vad kan man göra med en tom syltburk?",["förvara sylt","göra en lykta","odla en liten växt","skapa en snöglob","göra en ljudburk","förvara en samling små skatter"]],
+["Vad kan man göra med en gammal halsduk?",["hålla sig varm","göra en dockfilt","bygga en koja","skapa en tygfläta","göra en scenridå","göra en mjuk förvaringspåse"]],
+["Vad kan man göra med en gammal spelpjäs?",["spela ett brädspel","göra en miniatyrfigur","skapa en skattjakt","bygga en liten stad","göra en berättelsekaraktär","använda som markör på en karta"]],
+["Vad kan man göra med en gammal vattenkanna?",["vattna blommor","göra en dekoration","skapa en liten regnmätare","odla en växt","göra en rekvisita","bygga en miniträdgård"]],
+["Vad kan man göra med en gammal lampskärm?",["återvinna den","göra en pappersmobil","skapa en skuggteater","bygga en dekoration","göra en miniatyrballongmodell","göra ett konstprojekt"]],
+["Vad kan man göra med en bit filt?",["sy en liten figur","göra ett bokmärke","skapa ett tygcollage","göra en liten påse","bygga en mjuk spelplan","göra en färgkarta"]],
+["Vad kan man göra med en gammal julgranskula?",["hänga i granen","göra en dekoration","skapa en miniatyrplanet","göra en färgstudie","bygga en mobil","göra en vintermodell"]],
+["Vad kan man göra med en gammal pappersrulle?",["återvinna den","bygga en kulbana","göra en kikare","skapa en miniatyrtunnel","göra en rörtelefon","bygga en tornmodell"]],
+["Vad kan man göra med en gammal tygpåse?",["handla med den","göra en skattpåse","skapa en bokpåse","göra en maskot","sortera leksaker","göra en tygkollage"]],
+["Vad kan man göra med en gammal kompass?",["hitta riktning","göra en skattjakt","rita en karta","lära sig väderstreck","skapa en äventyrsberättelse","bygga en miniatyrutforskarsats"]],
+["Vad kan man göra med en gammal skruvburk?",["sortera skruvar","förvara pärlor","göra ett sorteringsspel","skapa en ljudburk","bygga en miniatyrsamling","göra en färgkodad förvaring"]],
+["Vad kan man göra med en gammal papperskasse?",["bära saker","göra en mask","bygga ett pappershus","skapa en dockteater","göra en pappersdrake","göra en fantasiväska"]],
+["Vad kan man göra med en gammal cykelkorg?",["förvara saker","göra en blomkorg","skapa en picknickkorg","bygga en liten utställning","göra en leksaksförvaring","skapa en fantasifarkost"]],
+["Vad kan man göra med en gammal äggvisp?",["vispa smet","göra ett ljudinstrument","skapa en skulptur","göra en såpbubbelvisp","bygga en miniatyrmodell","göra ett konstverk"]],
+["Vad kan man göra med en gammal hårborste?",["borsta hår","städa små ytor","göra ett mönstertryck","skapa en rekvisita","göra en liten skulptur","använda som modellpensel"]],
+["Vad kan man göra med en gammal skål?",["servera mat","sortera småsaker","göra en liten trädgård","skapa en ljudskål","göra en dekoration","bygga en miniatyrdamm"]],
+["Vad kan man göra med en gammal bokhylla?",["förvara böcker","göra ett dockhus","skapa ett miniatyrmuseum","sortera samlingar","göra en scen","bygga en prylutställning"]],
+["Vad kan man göra med en gammal målarpensel?",["måla","göra ett mönstertryck","skapa en penselfigur","studera penselspår","göra en liten dekoration","skapa en färgkarta"]],
+["Vad kan man göra med en gammal nyckel som inte passar någonstans?",["återvinna den","göra en berättelse om ett hemligt lås","skapa ett smycke","göra en skattjaktspjäs","bygga en liten skulptur","använda som symbol i ett spel"]],
+["Vad kan man göra med en tom presentask?",["förvara smycken","göra en miniscen","skapa en skattlåda","bygga ett dockrum","göra en överraskningslåda","skapa ett miniatyrmuseum"]],
+["Vad kan man göra med en gammal glasskopa?",["skopa glass","göra en liten planteringsskopa","skapa en skulptur","göra en sandslottsslev","bygga en miniatyrmodell","göra ett köksredskap till en docka"]],
+["Vad kan man göra med en gammal tygbit?",["laga kläder","göra en tygblomma","skapa en liten flagga","göra ett lapptäcke","bygga en dockfilt","göra en färgkarta"]],
+["Vad kan man göra med en gammal linjal och gummisnodd?",["mäta saker","göra ett ljudexperiment","bygga en enkel pappersbollskastare","skapa en rytmlek","göra en miniatyrbro","testa hur olika längder vibrerar"]],
+["Vad kan man göra med en gammal kaffefilterpåse?",["brygga kaffe","göra ett färgfilterexperiment","skapa pappersblommor","göra ett collage","studera hur vatten sprider sig","göra en liten pappersfjäril"]],
+["Vad kan man göra med en gammal presentrosett?",["spara till nästa paket","göra en dekoration","skapa en liten figur","göra ett mönster","göra ett bokmärke","bygga en miniatyrkrans"]],
+["Vad kan man göra med en gammal burklock?",["återvinna det","göra en spelmarkör","skapa en liten medalj","bygga en miniatyrhjulmodell","göra ett mönstertryck","sortera efter storlek"]],
+["Vad kan man göra med en gammal reflexsele?",["använda den för synlighet","göra en säkerhetsmaskot","skapa en dekoration","göra en färgstudie","använda som rekvisita","bygga en synlighetsbana"]],
+["Vad kan man göra med en gammal diskborste?",["diska","städa trädgårdsredskap","göra ett mönstertryck","skapa en liten figur","göra en modellpensel","studera borstspår"]],
+["Vad kan man göra med en gammal äppellåda?",["förvara frukt","göra en hylla","bygga en dockteater","skapa en miniatyrbutik","göra en blomlåda","bygga ett litet museum"]],
+["Vad kan man göra med en gammal snöskyffel?",["skotta snö","göra en sandspade","skapa en trädgårdsskylt","använda som rekvisita","göra en modell av en båtåra","bygga en liten kulbana"]],
+["Vad kan man göra med en gammal väska?",["packa saker","göra en skattkista","skapa ett mobilt dockhus","bygga en utställning","göra en hemlig brevlåda","sortera samlingar"]],
+["Vad kan man göra med en gammal träsked?",["röra i gryta","göra en skedfigur","spela rytm","måla ett mönster","skapa en liten skulptur","göra en dockrekvisita"]],
+["Vad kan man göra med en gammal pappersstjärna?",["hänga upp den","göra en mobil","skapa en stjärnkarta","göra ett bokmärke","bygga en miniatyrgalax","skapa en dekoration"]],
+["Vad kan man göra med en gammal trasmatta?",["ha på golvet","göra en picknickyta","skapa en liten scen","göra en färgstudie","bygga en mjuk lekplats","använda som bakgrund till modellfoto"]],
+["Vad kan man göra med en gammal kalender och ett kuvert?",["skicka ett kort","göra en tidskapsel","skapa en hemlig hälsning","göra en skattjakt","bygga ett minnesarkiv","skapa en framtidsbrevslek"]],
+["Vad kan man göra med en gammal mjölkvisp?",["vispa mjölk","göra ett ljudexperiment","skapa en liten skulptur","göra en miniatyrmodell","använda som rekvisita","studera rörelsemönster"]],
+["Vad kan man göra med en gammal pennvässare?",["vässa pennor","samla pennspån till collage","göra ett sorteringsspel","skapa en miniatyrfigur","göra en liten modell","studera olika pennspån"]],
+["Vad kan man göra med en gammal leksakskloss?",["bygga med den","göra en mönstermodell","skapa en miniatyrstad","bygga en bro","göra en balansutmaning","skapa en figur"]],
+["Vad kan man göra med en gammal cykelpump?",["pumpa cykeldäck","göra en rekvisita","studera lufttryck med vuxenhjälp","skapa en modell","göra en dekoration","bygga en miniatyrverkstad"]],
+["Vad kan man göra med en gammal pappersrulle och tejp?",["bygga en kikare","göra en kulbana","skapa en miniatyrtunnel","bygga en raketmodell","göra ett rörinstrument","skapa en pappersrobot"]],
+["Vad kan man göra med en gammal diskhandske?",["diska","göra en handdocka","skapa en vattenlek med vuxenhjälp","göra en figur","använda som rekvisita","göra en färgkodad sorteringshandske"]],
+["Vad kan man göra med en gammal skärmmössa?",["skänka bort den","göra en dockmössa","skapa en maskot","göra en dekoration","bygga en liten scenfigur","använda som rekvisita"]],
+["Vad kan man göra med en gammal glasspinne och snöre?",["bygga en liten flagga","göra en miniatyrbro","skapa en pappersmarionett","bygga en liten hissmodell","göra en mobil","skapa ett rörligt konstverk"]],
+["Vad kan man göra med en gammal kalender och klistermärken?",["planera veckan","göra en samlingskarta","skapa ett poängspel","göra en fantasikalender","skapa en skattjakt","göra en personlig tidslinje"]],
+["Vad kan man göra med en gammal tekopp?",["dricka te","göra en minikruka","sortera småsaker","skapa en kopptrumma","göra en dekoration","bygga en miniatyrfontänmodell"]],
+["Vad kan man göra med en gammal brödpåse?",["förvara bröd","göra en pappersmask","skapa en miniatyrväska","göra ett collage","bygga en pappersbåt","göra en skuggfigur"]],
+["Vad kan man göra med en gammal dörrmatta?",["torka av skor","göra en utomhuslek-yta","skapa en texturstudie","göra en scenmatta","använda som bas för en modell","göra en mönsterkarta"]],
+["Vad kan man göra med en gammal reflex på en jacka?",["synas i mörker","göra en ljusreflexlek","skapa ett reflexmönster","göra en markör","studera ljusets riktning","skapa en säkerhetsfigur"]],
+["Vad kan man göra med en gammal låtsasmedalj?",["leka prisutdelning","göra en spelmarkör","skapa en skattjakt","bygga en miniatyrutställning","göra en berättelsefigur","göra en samlarlek"]]
+];
+const extraPrompts = ["Vad skulle du kunna bygga av fem saker från köket?","Vad kan en robot göra som en människa inte kan?","Vad kan man samla på som nästan ingen tänker på?","Vad kan man ha i en ficka som inte är en vanlig sak?","Vad kan göra en helt vanlig dag märklig?","Vad kan man använda som bokmärke utan att använda ett riktigt bokmärke?","Vad kan man hitta på en öde ö som inte är en växt eller ett djur?","Vad kan man göra med en minut helt utan skärm?","Vad kan man använda som en hemlig signal?","Vad kan man göra av saker som annars slängs?","Vad kan man ha en tävling i utan att springa?","Vad kan vara en bra present som inte kostar pengar?","Vad kan man använda som en fantasifull hatt?","Vad kan man göra med en låda som gör den till något helt annat?","Vad kan man använda för att skapa musik utan instrument?","Vad kan man hitta på en promenad som folk ofta missar?","Vad kan man göra med en skugga?","Vad kan man använda som en miniatyrbåt?","Vad kan man använda för att göra ett eget brädspel?","Vad kan man göra med en helt vanlig sten?"];
+let mode='bot', names=['Du','AI'], round=0, scores=[0,0], money=0, current=null, answers=['',''], hintsUsed=0, answerTurn=0, gameQuestions=[], usedHints=[], submitted=false, localStage=0;
+const $=id=>document.getElementById(id);
+function show(id){['home','setup','game','end'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function wallet(){ $('wallet').textContent='🪙 '+money+' pengar';}
+function setup(m){mode=m; $('p2field').classList.toggle('hidden',m==='bot');$('p1').value='Du';$('p2').value=m==='bot'?'AI':'Kompis';show('setup');}
+function goHome(){show('home');wallet();}
+function startGame(){names=[$('p1').value.trim()||'Spelare 1',mode==='bot'?'AI':($('p2').value.trim()||'Spelare 2')];round=0;scores=[0,0];hintsUsed=0;gameQuestions=[];let pool=questions.slice();while(gameQuestions.length<3){let i=Math.floor(Math.random()*pool.length);gameQuestions.push(pool.splice(i,1)[0]);}show('game');nextRound(true);}
+function currentPlayer(){return mode==='bot'?0:answerTurn;}
+function renderGame(){ $('roundStat').textContent=(round+1)+'/3';$('score1').textContent=scores[0];$('score2').textContent=scores[1];$('score2label').textContent=names[1].toUpperCase()+' TOTAL';$('progress').style.width=((round)/3*100)+'%';$('question').textContent=current[0];$('turnPill').textContent=mode==='bot'?'Din tur – skriv ditt svar':names[answerTurn]+'s tur – lämna över enheten';$('answerLabel').textContent=names[currentPlayer()]+'s svar';$('answer').value='';$('answer').disabled=false;$('submitBtn').disabled=false;$('hintBtn').disabled=money<250;$('hintArea').innerHTML='';$('roundResult').classList.add('hidden');$('nextRow').classList.add('hidden');$('submitBtn').classList.remove('hidden');$('answer').classList.remove('hidden');$('answer').focus();}
+function nextRound(first=false){if(!first)round++;if(round>=3){finish();return;}current=gameQuestions[round];answers=['',''];answerTurn=0;localStage=0;submitted=false;renderGame();}
+function rarity(text){let t=text.toLowerCase().trim();let exact=current[1].findIndex(x=>x.toLowerCase()===t);if(exact>=0)return [250,420,590,700,790,900][exact];let words=t.split(/\s+/).length;let uncommon=/bygga|skapa|modell|mönster|miniatyr|experiment|skulptur|karta|dock|samla|reflex|skugga|framtid|hemlig|konst|instrument|pussel|origami|tidskapsel|plantera|stämpel|terrarium/.test(t);let common=/äta|dricka|sova|leka|spela|använda|göra|ha|ta|köpa|gå|springa/.test(t);let score=370+Math.min(words,8)*28+(uncommon?145:0)-(common?55:0)+Math.floor(Math.random()*85);return Math.max(100,Math.min(850,score));}
+function botAnswer(){let opts=current[1].slice();let pick=opts[Math.floor(Math.random()*opts.length)];return pick;}
+function submitAnswer(){let txt=$('answer').value.trim();if(!txt)return;let p=currentPlayer();answers[p]=txt;if(mode==='local'&&answerTurn===0){answerTurn=1;localStage=1;$('answer').value='';$('turnPill').textContent=names[1]+'s tur – lämna över enheten';$('answerLabel').textContent=names[1]+'s svar';$('answer').placeholder='Spelare 2 skriver här…';$('answer').focus();return;}
+if(mode==='bot'){answers[1]=botAnswer();}finishRound();}
+function finishRound(){submitted=true;$('answer').disabled=true;$('submitBtn').disabled=true;$('hintBtn').disabled=true;let pts=[rarity(answers[0]),rarity(answers[1])];let valid=[answers[0].length>1,answers[1].length>1];if(!valid[0])pts[0]=0;if(!valid[1])pts[1]=0;let winner=pts[0]===pts[1]?-1:(pts[0]>pts[1]?0:1);scores[0]+=pts[0];scores[1]+=pts[1];if(winner>=0)money+=100;wallet();$('score1').textContent=scores[0];$('score2').textContent=scores[1];$('progress').style.width=((round+1)/3*100)+'%';$('roundResult').classList.remove('hidden');$('roundResult').innerHTML=`<div class="answers"><div class="answerbox"><h3>${escapeHtml(names[0])} · ${pts[0]} poäng</h3><p>${escapeHtml(answers[0])}</p></div><div class="answerbox"><h3>${escapeHtml(names[1])} · ${pts[1]} poäng</h3><p>${escapeHtml(answers[1])}</p></div></div><div class="scoreline"><span>${winner<0?'Rundan blev oavgjord!':escapeHtml(names[winner])+' vinner rundan!'}</span><strong class="coins">${winner<0?'Ingen bonus':'+100 🪙'}</strong></div><div class="notice">Poängen är en uppskattning av hur ovanligt svaret låter. Ett ovanligt svar måste fortfarande passa frågan. Spelet kan inte kontrollera alla svar automatiskt.</div>`;$('nextRow').classList.remove('hidden');$('nextRow').querySelector('button').textContent=round===2?'Se matchresultat →':'Nästa fråga →';}
+function buyHint(){if(money<250){$('hintArea').innerHTML='<div class="hint">Du behöver 250 pengar för en hint. Vinn en runda för att få 100 pengar.</div>';return;}money-=250;wallet();let idx=hintsUsed++;let hint=idx%3===0?'Tänk på en användning som inte handlar om mat eller det mest självklara sättet.':idx%3===1?'Fundera på ett kreativt projekt, ett experiment eller något man kan bygga.':'Byt perspektiv: kan saken bli en del av en lek, dekoration eller något helt nytt?';$('hintArea').innerHTML='<div class="hint"><b>🪄 Hint köpt</b>'+hint+'</div>';if(money<250)$('hintBtn').disabled=true;}
+function finish(){show('end');let w=scores[0]===scores[1]?-1:(scores[0]>scores[1]?0:1);$('winnerText').textContent=w<0?'Oavgjort!':names[w]+' vinner!';$('endSub').textContent='Matchen är klar efter tre rundor. Bra tänkt!';$('endName1').textContent=names[0];$('endName2').textContent=names[1];$('endScore1').textContent=scores[0];$('endScore2').textContent=scores[1];wallet();}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')submitAnswer();});
+wallet();
+</script>
+</body>
+</html>
